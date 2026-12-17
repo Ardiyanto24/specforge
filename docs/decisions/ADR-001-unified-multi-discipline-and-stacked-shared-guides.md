@@ -1,7 +1,7 @@
 # ADR-001: Unified Multi-Discipline Repository Architecture and Stacked Shared Guides
 
 ## Status
-Proposed
+Accepted
 
 ## Date
 2026-12-17

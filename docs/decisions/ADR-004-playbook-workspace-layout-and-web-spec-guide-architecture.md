@@ -1,7 +1,7 @@
 # ADR-004: `.playbook/` Target Workspace Layout, Web 8 SPEC + 7 GUIDE Model, and Non-Destructive Level Upgrades
 
 ## Status
-Proposed
+Accepted
 
 ## Date
 2026-12-17

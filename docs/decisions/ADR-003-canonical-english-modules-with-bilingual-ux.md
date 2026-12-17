@@ -1,7 +1,7 @@
 # ADR-003: Canonical English Technical Modules with Full EN/ID User Experience
 
 ## Status
-Proposed
+Accepted
 
 ## Date
 2026-12-17

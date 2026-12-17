@@ -1,7 +1,7 @@
 # ADR-002: Single-File Leveling (L1–L4) and Declarative Cherry-Pick Engine
 
 ## Status
-Proposed
+Accepted
 
 ## Date
 2026-12-17
@@ -29,6 +29,7 @@ Adopt a **Single-File Leveling + Declarative Cherry-Pick** architecture:
      - `<!-- level: L2+ -->` ... `<!-- /level -->`
      - `<!-- level: L3+ -->` ... `<!-- /level -->`
      - `<!-- level: L4 -->` ... `<!-- /level -->`
+     - `<!-- level: L1..L2 -->` ... `<!-- /level -->` (inclusive range bounds)
    - The parser tracks Markdown code fences (```` ``` ```` / `~~~`) so directive-like text inside code samples is never misinterpreted.
    - At compile time, only blocks satisfied by the effective target level (Base Level, or elevated level for cherry-picked modules) are emitted — keeping L1 guides thin (zero bloat) while allowing seamless level upgrades via `specforge reconfigure` from the exact same source files.
 3. **Declarative Cherry-Pick Bundles (`disciplines/<id>/capabilities.yaml`):**
@@ -50,6 +51,6 @@ Adopt a **Single-File Leveling + Declarative Cherry-Pick** architecture:
 - **Rejected:** Fails to model real-world project boundaries cleanly.
 
 ## Consequences
-- **Positive:** Zero file explosion — ~220 files serve all 4 Web levels L1–L4, and upgrading a project's level automatically unlocks deeper sections in existing modules.
+- **Positive:** Zero file explosion — 222 module files serve all 4 Web levels L1–L4, and upgrading a project's level automatically unlocks deeper sections in existing modules.
 - **Positive:** Cherry-pick dependencies remain explicit, validated by `pnpm validate`, and discoverable in CLI and Web Form.
 - **Trade-off:** The parser and validator must verify balanced, non-nested (or cleanly bounded) `<!-- level: ... -->` directives and ensure every `capabilities.yaml` reference resolves to valid module/domain IDs.
