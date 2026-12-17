@@ -1,0 +1,7 @@
+cli/dist/index.js text eol=lf
+docs/index.html text eol=lf
+*.md text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.tmpl text eol=lf

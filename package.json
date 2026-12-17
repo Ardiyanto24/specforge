@@ -1,0 +1,53 @@
+{
+  "name": "specforge",
+  "version": "1.0.0",
+  "description": "Unified multi-discipline playbook & CLI composer for AI coding agents with progressive L1-L4 leveling, cherry-pick capabilities, and paired SPEC/GUIDE architecture.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Ardiyanto24/specforge.git"
+  },
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "specforge": "./cli/dist/index.js"
+  },
+  "files": [
+    "cli/dist",
+    "disciplines",
+    "modules",
+    "templates",
+    "docs",
+    "README.md",
+    "README.id.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsx cli/src/index.ts",
+    "generate-forms": "tsx cli/src/scripts/generate-forms.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "validate": "tsx cli/src/index.ts validate"
+  },
+  "dependencies": {
+    "@clack/prompts": "^0.11.0",
+    "commander": "^14.0.0",
+    "gray-matter": "^4.0.3",
+    "js-yaml": "^4.1.0",
+    "picocolors": "^1.1.1",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.0.0",
+    "tsup": "^8.5.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0"
+  }
+}
