@@ -369,7 +369,7 @@ describe("authored catalog modules under modules/", () => {
 
   it("parses every authored module with valid level blocks, target routing, checklists, and zero leakage", () => {
     const files = collectMarkdownFiles(modulesDir);
-    expect(files.length).toBeGreaterThanOrEqual(66);
+    expect(files.length).toBeGreaterThanOrEqual(156);
 
     const parsedById = new Map<string, ReturnType<typeof parseModuleFile>>();
     for (const file of files) {
@@ -412,5 +412,29 @@ describe("authored catalog modules under modules/", () => {
         }
       }
     }
+
+    // Verify Phase 5 backend (31) and database (59) module counts and capability tags
+    const backendFiles = collectMarkdownFiles(join(modulesDir, "shared/backend"));
+    const databaseFiles = collectMarkdownFiles(join(modulesDir, "shared/database"));
+    expect(backendFiles).toHaveLength(31);
+    expect(databaseFiles).toHaveLength(59);
+
+    expect(parsedById.get("backend/framework/go-echo")?.frontmatter.provides).toContain("lang:go");
+    expect(parsedById.get("backend/framework/node-hono")?.frontmatter.provides).toContain("lang:node");
+    expect(parsedById.get("backend/framework/python-fastapi")?.frontmatter.provides).toContain("lang:python");
+    expect(parsedById.get("backend/framework/rust-axum")?.frontmatter.provides).toContain("lang:rust");
+
+    expect(parsedById.get("database/engine/postgres-vps")?.frontmatter.provides).toEqual(
+      expect.arrayContaining(["db:postgres", "db:sql"]),
+    );
+    expect(parsedById.get("database/engine/mongodb")?.frontmatter.provides).toContain("db:mongodb");
+    expect(parsedById.get("database/cache/redis-valkey-cache")?.frontmatter.provides).toContain("cache:redis");
+    expect(parsedById.get("database/isolation/rls")?.frontmatter.provides).toContain("tenant:isolation");
+    expect(parsedById.get("database/tenancy/multi-tenant")?.frontmatter.requires).toContain("tenant:isolation");
+
+    const pitrTargets = parsedById
+      .get("database/backup-dr/pitr-wal-archiving")
+      ?.fragments.map((f) => f.target);
+    expect(pitrTargets).toEqual(["database", "observability", "ops"]);
   });
 });
