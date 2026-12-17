@@ -109,25 +109,33 @@ export function runForm(options: FormCommandOptions = {}): number {
     return 1;
   }
 
+  const cliCherryPicks = parseListInput(options.cherryPick);
   let disciplines: DisciplinesSelectionMap | undefined = profile?.disciplines;
-  if (options.discipline || options.level) {
+  if (options.discipline || options.level || cliCherryPicks.length > 0) {
     const discId = options.discipline ?? Object.keys(profile?.disciplines ?? {})[0] ?? "web";
     const loadedDisc = catalog.getDiscipline(discId);
     if (!loadedDisc) {
       io.stderr(error(messages.errors.unknownDiscipline(discId)));
       return 1;
     }
-    const rawLevel = options.level?.toUpperCase() ?? profile?.disciplines[discId]?.level ?? "L3";
+    const baseEntry = profile?.disciplines[discId];
+    const rawLevel = options.level?.toUpperCase() ?? baseEntry?.level ?? "L3";
     const parsedLevel = LevelSchema.safeParse(rawLevel);
     if (!parsedLevel.success) {
       io.stderr(error(`Invalid level "${rawLevel}". Expected one of: L1, L2, L3, L4.`));
       return 1;
     }
+    const mergedCherryPicks =
+      cliCherryPicks.length > 0
+        ? Array.from(new Set([...(baseEntry?.cherry_picks ?? []), ...cliCherryPicks]))
+        : [...(baseEntry?.cherry_picks ?? [])];
     disciplines = {
+      ...(profile?.disciplines ?? {}),
       [discId]: {
         level: parsedLevel.data,
-        mode: loadedDisc.config.levels[parsedLevel.data].default_mode,
-        cherry_picks: parseListInput(options.cherryPick),
+        mode: baseEntry?.mode ?? loadedDisc.config.levels[parsedLevel.data].default_mode,
+        ...(baseEntry?.exposure ? { exposure: baseEntry.exposure } : {}),
+        cherry_picks: mergedCherryPicks,
       },
     };
   }

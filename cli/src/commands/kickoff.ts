@@ -143,13 +143,22 @@ export function runKickoff(options: KickoffCommandOptions = {}): number {
       io.stderr(error(messages.errors.unknownPreset(options.preset)));
       return 1;
     }
+    let presetLevel: Level = preset.config.level;
+    if (options.level) {
+      const parsedLevel = LevelSchema.safeParse(options.level.toUpperCase());
+      if (!parsedLevel.success) {
+        io.stderr(error(`Invalid level "${options.level}". Expected one of: L1, L2, L3, L4.`));
+        return 1;
+      }
+      presetLevel = parsedLevel.data;
+    }
     const extraCherryPicks = parseListInput(options.cherryPick);
     const mergedCherryPicks = Array.from(
       new Set([...preset.config.cherry_picks, ...extraCherryPicks]),
     );
     disciplines = {
       [preset.config.discipline]: {
-        level: options.level ? LevelSchema.parse(options.level.toUpperCase()) : preset.config.level,
+        level: presetLevel,
         mode: options.mode ?? preset.config.mode,
         exposure: options.exposure ?? preset.config.exposure,
         cherry_picks: mergedCherryPicks,
@@ -241,8 +250,15 @@ export function runKickoff(options: KickoffCommandOptions = {}): number {
     }
   }
 
-  const outDir = normalizeOutDir(options.guideOut ?? loadedProfile?.out_dir ?? "docs/guide");
-  const specDir = normalizeSpecDir(options.specDir ?? loadedProfile?.spec_dir ?? "docs/spec");
+  let outDir: string;
+  let specDir: string;
+  try {
+    outDir = normalizeOutDir(options.guideOut ?? loadedProfile?.out_dir ?? "docs/guide");
+    specDir = normalizeSpecDir(options.specDir ?? loadedProfile?.spec_dir ?? "docs/spec");
+  } catch (err) {
+    io.stderr(error(err instanceof Error ? err.message : String(err)));
+    return 1;
+  }
   const activeDomains = deriveProfileDomains(catalog, disciplines, explicitDomains);
   const highestLevel = getHighestProfileLevel(disciplines);
   const primaryDiscipline = Object.keys(disciplines).sort((a, b) => a.localeCompare(b, "en"))[0] ?? "web";

@@ -337,9 +337,13 @@ describe("init, update, and reconfigure lifecycle commands", () => {
       expect(existsSync(join(projectRoot, "docs", "guide", "OBSERVABILITY_GUIDE.md"))).toBe(true);
       expect(existsSync(join(projectRoot, "docs", "guide", "OPS_GUIDE.md"))).toBe(true);
 
-      // Checklist & form regenerated for L3
+      // Checklist & form regenerated for L3 while preserving previously selected modules
       expect(readFileSync(checklistPath, "utf8")).toContain("L3");
-      expect(readFileSync(formPath, "utf8")).toContain("- level: `L3`");
+      const upgradedForm = readFileSync(formPath, "utf8");
+      expect(upgradedForm).toContain("- level: `L3`");
+      expect(upgradedForm).toContain("- [x] `frontend/framework/nextjs`");
+      expect(upgradedForm).toContain("- [x] `backend/framework/go-echo`");
+      expect(upgradedForm).toContain("- [x] `database/engine/postgres-vps`");
     },
   );
 });

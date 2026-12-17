@@ -346,11 +346,16 @@ export async function runReconfigure(options: ReconfigureCommandOptions = {}): P
       nextPreset = null;
     }
 
-    if (options.out) {
-      nextOutDir = normalizeOutDir(options.out);
-    }
-    if (options.specDir) {
-      nextSpecDir = normalizeSpecDir(options.specDir);
+    try {
+      if (options.out) {
+        nextOutDir = normalizeOutDir(options.out);
+      }
+      if (options.specDir) {
+        nextSpecDir = normalizeSpecDir(options.specDir);
+      }
+    } catch (err) {
+      io.stderr(error(err instanceof Error ? err.message : String(err)));
+      return 1;
     }
   } else {
     const wizardResult = await runWizard(catalog, {
@@ -372,8 +377,13 @@ export async function runReconfigure(options: ReconfigureCommandOptions = {}): P
     nextDisciplines = wizardResult.disciplines;
     nextDomains = wizardResult.domains;
     nextSelected = wizardResult.selected;
-    nextOutDir = normalizeOutDir(wizardResult.outDir);
-    nextSpecDir = normalizeSpecDir(wizardResult.specDir);
+    try {
+      nextOutDir = normalizeOutDir(wizardResult.outDir);
+      nextSpecDir = normalizeSpecDir(wizardResult.specDir);
+    } catch (err) {
+      io.stderr(error(err instanceof Error ? err.message : String(err)));
+      return 1;
+    }
     nextPreset = wizardResult.preset;
 
     const wizardHighest = getHighestProfileLevel(nextDisciplines);
@@ -470,6 +480,7 @@ export async function runReconfigure(options: ReconfigureCommandOptions = {}): P
     const formContent = generateMarkdownForm(catalog, {
       profile: updatedProfile,
       domains: resolved.activeDomains,
+      selectedModules: resolved.selected,
       presetId: nextPreset,
       lang: nextLang,
       specDir: nextSpecDir,

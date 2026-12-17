@@ -19,6 +19,7 @@ import {
   DomainSchema,
   LangSchema,
   LevelSchema,
+  SafeRelativeDirSchema,
   compareLevels,
   type DisciplineProfileEntry,
   type Domain,
@@ -37,6 +38,7 @@ export interface FormGenerationOptions {
   profile?: ProfileConfig;
   disciplines?: DisciplinesSelectionMap;
   domains?: readonly Domain[];
+  selectedModules?: readonly string[];
   presetId?: string | null;
   outDir?: string;
   specDir?: string;
@@ -61,10 +63,10 @@ const YamlFormConfigSchema = z
     disciplines: z.record(z.string().min(1), DisciplineProfileEntrySchema).optional(),
     domains: z.array(DomainSchema).optional(),
     modules: z.array(z.string().trim().min(1)).optional(),
-    out_dir: z.string().trim().min(1).optional(),
-    outDir: z.string().trim().min(1).optional(),
-    spec_dir: z.string().trim().min(1).optional(),
-    specDir: z.string().trim().min(1).optional(),
+    out_dir: SafeRelativeDirSchema.optional(),
+    outDir: SafeRelativeDirSchema.optional(),
+    spec_dir: SafeRelativeDirSchema.optional(),
+    specDir: SafeRelativeDirSchema.optional(),
   })
   .strict();
 
@@ -167,7 +169,11 @@ function resolveFormState(catalog: Catalog, options: FormGenerationOptions): Res
       disciplines,
       domains,
       checkedDomains: new Set<Domain>(domains),
-      checkedModules: new Set<string>([...preset.config.modules, ...autoModules]),
+      checkedModules: new Set<string>([
+        ...preset.config.modules,
+        ...autoModules,
+        ...(options.selectedModules ?? []),
+      ]),
       outDir,
       specDir,
       highestLevel: getHighestProfileLevel(disciplines),
@@ -193,7 +199,7 @@ function resolveFormState(catalog: Catalog, options: FormGenerationOptions): Res
     disciplines,
     domains,
     checkedDomains: new Set<Domain>(domains),
-    checkedModules: new Set<string>(autoModules),
+    checkedModules: new Set<string>([...autoModules, ...(options.selectedModules ?? [])]),
     outDir,
     specDir,
     highestLevel: getHighestProfileLevel(disciplines),

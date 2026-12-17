@@ -193,6 +193,44 @@ describe("form, list, and validate commands", () => {
     const yamlContent = readFileSync(join(projectRoot, "playbook.form.yaml"), "utf8");
     expect(yamlContent).toContain("lang: id");
     expect(yamlContent).toContain("level: L2");
+
+    // kickoff --preset with invalid --level returns exit code 1 cleanly without throwing
+    const memBadLevel = createMemoryIO();
+    expect(
+      runKickoff({
+        projectRoot,
+        catalogDir: FIXTURE_ROOT,
+        preset: "web-l1-static",
+        level: "L9",
+        io: memBadLevel.io,
+      }),
+    ).toBe(1);
+    expect(memBadLevel.err.join("\n")).toContain('Invalid level "L9"');
+
+    // form --cherry-pick honors cherry-picks even without --discipline/--level when profile exists
+    writeProfile(projectRoot, {
+      schema_version: 1,
+      lang: "en",
+      project_name: "CherryFormApp",
+      summary: "",
+      disciplines: { web: { level: "L2", mode: "fullstack", cherry_picks: [] } },
+      out_dir: "docs/guide",
+      spec_dir: "docs/spec",
+    });
+    const memCherry = createMemoryIO();
+    expect(
+      runForm({
+        projectRoot,
+        catalogDir: FIXTURE_ROOT,
+        format: "md",
+        cherryPick: "security-hardening-pack",
+        out: "CHERRY_FORM.md",
+        io: memCherry.io,
+      }),
+    ).toBe(0);
+    expect(readFileSync(join(projectRoot, "CHERRY_FORM.md"), "utf8")).toContain(
+      "- cherry_picks: `security-hardening-pack`",
+    );
   });
 
   it("lists disciplines, levels, cherry-picks, presets, and modules in text and JSON", () => {

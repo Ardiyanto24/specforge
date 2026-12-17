@@ -156,14 +156,14 @@ export function deriveProfileDomains(
         ? loadedDisc.config.modes.find((mode) => mode.id === entry.mode)
         : undefined;
 
+      for (const domain of levelDef.active_domains) {
+        domainSet.add(domain);
+      }
       if (matchedMode?.domains && matchedMode.domains.length > 0) {
         for (const domain of matchedMode.domains) {
           domainSet.add(domain);
         }
       } else {
-        for (const domain of levelDef.active_domains) {
-          domainSet.add(domain);
-        }
         for (const domain of levelDef.conditional_domains) {
           domainSet.add(domain);
         }

@@ -187,4 +187,19 @@ describe("generateSpecChecklist (profile-filtered & bilingual)", () => {
     expect(checklist).toContain("bridges/access/bff");
     expect(checklist).toContain("security/exposure/public-standard");
   });
+
+  it("keeps security and observability active for Web L3 in baas mode while omitting backend", () => {
+    const repoCatalog = loadCatalog(resolve(__dirname, "..", ".."));
+    const l3BaasDomains = deriveProfileDomains(repoCatalog, {
+      web: { level: "L3", mode: "baas", cherry_picks: [] },
+    });
+    expect(l3BaasDomains).toEqual([
+      "frontend",
+      "database",
+      "security",
+      "observability",
+      "git",
+      "ops",
+    ]);
+  });
 });

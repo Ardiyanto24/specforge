@@ -1514,10 +1514,10 @@ export function generateWebFormHtml(catalog: Catalog, options: WebFormOptions = 
         }
 
         const modeDef = disc.modes.find((m) => m.id === state.mode);
-        const baseDomains = modeDef && modeDef.domains ? modeDef.domains : lvlDef.active_domains;
-        const nextDomains = new Set(baseDomains);
-        if (state.mode === "fullstack") {
-          for (const d of lvlDef.active_domains) nextDomains.add(d);
+        const nextDomains = new Set(lvlDef.active_domains);
+        if (modeDef && modeDef.domains && modeDef.domains.length > 0) {
+          for (const d of modeDef.domains) nextDomains.add(d);
+        } else {
           for (const d of lvlDef.conditional_domains) nextDomains.add(d);
         }
         state.domains = nextDomains;
@@ -1608,6 +1608,12 @@ export function generateWebFormHtml(catalog: Catalog, options: WebFormOptions = 
 
       function pruneInvisibleSelections() {
         const cp = getCherryPickContext();
+        for (const d of Array.from(state.domains)) {
+          const core = moduleById.get(d + "/_core");
+          if (core && !isModuleVisible(core, cp)) {
+            state.domains.delete(d);
+          }
+        }
         for (const id of Array.from(state.selected)) {
           const mod = moduleById.get(id);
           if (!mod || !isModuleVisible(mod, cp)) {
@@ -2167,7 +2173,6 @@ export function generateWebFormHtml(catalog: Catalog, options: WebFormOptions = 
             state.preset = null;
             if (input.checked) {
               state.cherryPicks.add(cp.id);
-              for (const d of cp.unlock_domains) state.domains.add(d);
               for (const mId of cp.auto_select_modules) state.selected.add(mId);
             } else {
               state.cherryPicks.delete(cp.id);

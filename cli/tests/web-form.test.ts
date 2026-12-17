@@ -373,6 +373,46 @@ describe("web-form generator", () => {
     expect(byId.get("themeToggle")!.getAttribute("aria-pressed")).toBe("true");
   });
 
+  it("prunes unlocked domains cleanly when unchecking cherry-picks and retains L3 security/observability in baas mode", () => {
+    const html = generateWebFormHtml(catalog);
+    const { byId } = mountWebFormInMockDom(html);
+
+    // At L2, toggle security-hardening-pack ON then OFF -> security domain must not linger
+    const secInputOn = byId
+      .get("cherryGrid")!
+      .findAll((n) => n.tagName === "INPUT" && n.id === "cp-security-hardening-pack")[0];
+    expect(secInputOn).toBeDefined();
+    secInputOn!.checked = true;
+    secInputOn!.dispatch("change");
+    expect(byId.get("cliPreview")!.textContent).toContain("security");
+
+    const secInputOff = byId
+      .get("cherryGrid")!
+      .findAll((n) => n.tagName === "INPUT" && n.id === "cp-security-hardening-pack")[0];
+    secInputOff!.checked = false;
+    secInputOff!.dispatch("change");
+    expect(byId.get("cliPreview")!.textContent).not.toContain("security");
+    expect(
+      byId.get("guideFilesList")!.children.some((li) => li.textContent.includes("SECURITY_GUIDE.md")),
+    ).toBe(false);
+
+    // Switch to L3 and mode=baas -> security and observability must remain active, backend omitted
+    const l3Btn = byId
+      .get("levelGrid")!
+      .children.find((btn) => btn.findAll((n) => n.className === "level-tag")[0]?.textContent === "L3");
+    expect(l3Btn).toBeDefined();
+    l3Btn!.dispatch("click");
+
+    const modeSelect = byId.get("modeSelect")!;
+    modeSelect.value = "baas";
+    modeSelect.dispatch("change");
+
+    const guideItems = byId.get("guideFilesList")!.children.map((li) => li.textContent);
+    expect(guideItems).toContain("docs/guide/SECURITY_GUIDE.md");
+    expect(guideItems).toContain("docs/guide/OBSERVABILITY_GUIDE.md");
+    expect(guideItems).not.toContain("docs/guide/BACKEND_GUIDE.md");
+  });
+
   it("supports specforge form --format web via CLI command", () => {
     const tempDir = mkdtempSync(join(tmpdir(), "specforge-web-form-cmd-"));
     tempDirs.push(tempDir);

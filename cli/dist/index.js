@@ -10,13 +10,14 @@ import { existsSync as existsSync5, mkdirSync as mkdirSync3, writeFileSync as wr
 import { dirname as dirname3, resolve as resolve5 } from "path";
 
 // cli/src/core/catalog.ts
-import { existsSync, readFileSync as readFileSync2, readdirSync } from "fs";
-import { join, resolve } from "path";
-import yaml from "js-yaml";
+import { existsSync as existsSync2, readFileSync as readFileSync3, readdirSync } from "fs";
+import { join as join2, resolve as resolve2 } from "path";
+import yaml2 from "js-yaml";
 
 // cli/src/core/parser.ts
-import { readFileSync } from "fs";
+import { readFileSync as readFileSync2 } from "fs";
 import matter from "gray-matter";
+import yaml from "js-yaml";
 
 // cli/src/core/schema.ts
 import { z } from "zod";
@@ -260,6 +261,112 @@ function getMessages(lang = DEFAULT_LANG) {
   return MESSAGES[lang];
 }
 
+// cli/src/core/paths.ts
+import { existsSync, readFileSync } from "fs";
+import { dirname, isAbsolute, join, relative, resolve } from "path";
+import { fileURLToPath } from "url";
+var PACKAGE_NAME = "specforge";
+var PLAYBOOK_DIR_NAME = ".playbook";
+function isSafeRelativeDir(rawDir) {
+  if (rawDir.includes("\0")) {
+    return false;
+  }
+  const normalized = rawDir.replace(/\\/g, "/").trim();
+  if (normalized.length === 0) {
+    return false;
+  }
+  if (normalized.startsWith("/") || /^[a-zA-Z]:/.test(normalized)) {
+    return false;
+  }
+  return !normalized.split("/").some((segment) => segment === "..");
+}
+function normalizeContainedRelativeDir(rawDir, fallback, label = "directory") {
+  const value = (rawDir ?? fallback).trim();
+  if (value.length === 0) {
+    return fallback;
+  }
+  if (!isSafeRelativeDir(value)) {
+    throw new Error(
+      `Invalid ${label} "${rawDir}": must be a relative path inside the project root without ".." segments.`
+    );
+  }
+  const posix = value.replace(/\\/g, "/").split("/").filter((segment) => segment.length > 0 && segment !== ".").join("/");
+  return posix.length > 0 ? posix : fallback;
+}
+function resolveContainedDir(projectRoot, rawDir, fallback, label = "directory") {
+  const relativeDir = normalizeContainedRelativeDir(rawDir, fallback, label);
+  const resolvedRoot = resolve(projectRoot);
+  const absolutePath = resolve(resolvedRoot, relativeDir);
+  const rel = relative(resolvedRoot, absolutePath);
+  if (rel.startsWith("..") || isAbsolute(rel)) {
+    throw new Error(
+      `Invalid ${label} "${rawDir}": resolved path escapes project root (${resolvedRoot}).`
+    );
+  }
+  return { relativeDir, absolutePath };
+}
+function isSpecforgeRoot(dir) {
+  const pkgPath = join(dir, "package.json");
+  if (!existsSync(pkgPath)) {
+    return false;
+  }
+  try {
+    const parsed = JSON.parse(readFileSync(pkgPath, "utf8"));
+    return parsed.name === PACKAGE_NAME;
+  } catch {
+    return false;
+  }
+}
+function resolvePackageRoot(fromUrl = import.meta.url) {
+  let current = dirname(fileURLToPath(fromUrl));
+  while (true) {
+    if (isSpecforgeRoot(current)) {
+      return current;
+    }
+    const parent = resolve(current, "..");
+    if (parent === current) {
+      throw new Error(`Could not locate ${PACKAGE_NAME} package root from ${fromUrl}`);
+    }
+    current = parent;
+  }
+}
+function getPackagePaths(rootDir = resolvePackageRoot()) {
+  const root = resolve(rootDir);
+  return {
+    root,
+    disciplinesDir: join(root, "disciplines"),
+    modulesDir: join(root, "modules"),
+    templatesDir: join(root, "templates"),
+    docsDir: join(root, "docs"),
+    packageJsonPath: join(root, "package.json")
+  };
+}
+function getDisciplineDir(disciplineId, rootDir = resolvePackageRoot()) {
+  return join(getPackagePaths(rootDir).disciplinesDir, disciplineId);
+}
+function getWorkspacePaths(projectRoot = process.cwd()) {
+  const resolvedRoot = resolve(projectRoot);
+  const playbookDir = join(resolvedRoot, PLAYBOOK_DIR_NAME);
+  return {
+    projectRoot: resolvedRoot,
+    playbookDir,
+    discoveryGuidePath: join(playbookDir, "DISCOVERY_GUIDE.md"),
+    profilePath: join(playbookDir, "profile.yaml"),
+    specChecklistPath: join(playbookDir, "SPEC_CHECKLIST.md"),
+    playbookFormPath: join(playbookDir, "PLAYBOOK_FORM.md"),
+    manifestPath: join(playbookDir, "manifest.json"),
+    agentsMdPath: join(resolvedRoot, "AGENTS.md")
+  };
+}
+function readPackageVersion(rootDir = resolvePackageRoot()) {
+  const { packageJsonPath } = getPackagePaths(rootDir);
+  const parsed = JSON.parse(readFileSync(packageJsonPath, "utf8"));
+  if (typeof parsed.version !== "string" || parsed.version.length === 0) {
+    throw new Error(`Missing version field in ${packageJsonPath}`);
+  }
+  return parsed.version;
+}
+
 // cli/src/core/schema.ts
 var LEVELS = ["L1", "L2", "L3", "L4"];
 var LevelSchema = z.enum(LEVELS);
@@ -348,6 +455,12 @@ function getSpecFilename(domain) {
 var ModuleIdSchema = z.string().min(1).regex(/^[a-z0-9][a-z0-9/_-]*$/, "Module ID must use lowercase letters, numbers, '/', '_', or '-'");
 var TagOrIdSchema = z.string().min(1).regex(/^[a-z0-9][a-z0-9/:_-]*$/, "Reference must be a valid module ID or capability tag");
 var SlugSchema = z.string().min(1).regex(/^[a-z0-9][a-z0-9_-]*$/, "Identifier must use lowercase letters, numbers, '_' or '-'");
+var SafeRelativeDirSchema = z.string().min(1).refine(isSafeRelativeDir, {
+  message: 'Directory path must be relative inside the project root without ".." segments'
+});
+var SafeFilenameSchema = z.string().min(1).regex(/^[A-Za-z0-9._-]+$/, "Filename must not contain path separators").refine((name) => name !== "." && name !== ".." && !name.includes(".."), {
+  message: 'Filename must not contain ".."'
+});
 var UniqueDomainsSchema = z.array(DomainSchema).min(1).refine((items) => new Set(items).size === items.length, {
   message: "Domains must not contain duplicates"
 });
@@ -397,7 +510,7 @@ var LevelDefinitionSchema = z.object({
   hard_boundaries: LocalizedStringListSchema,
   active_domains: UniqueDomainsSchema,
   conditional_domains: z.array(DomainSchema).default([]),
-  spec_files: z.array(z.string().min(1)).min(1),
+  spec_files: z.array(SafeFilenameSchema).min(1),
   requires_adr_dir: z.boolean().default(false),
   default_mode: SlugSchema.optional(),
   default_exposure: SlugSchema.optional()
@@ -423,7 +536,7 @@ var CapabilityBundleSchema = z.object({
   from_level: LevelSchema,
   allowed_base_levels: z.array(LevelSchema).min(1),
   unlock_domains: z.array(DomainSchema).default([]),
-  unlock_spec_files: z.array(z.string().min(1)).default([]),
+  unlock_spec_files: z.array(SafeFilenameSchema).default([]),
   unlock_modules: z.array(ModuleIdSchema).default([]),
   auto_select_modules: z.array(ModuleIdSchema).default([])
 }).strict().refine(
@@ -457,8 +570,8 @@ var ProfileConfigSchema = z.object({
   project_name: z.string().min(1),
   summary: z.string().default(""),
   disciplines: NonEmptyDisciplinesRecordSchema,
-  out_dir: z.string().min(1).default("docs/guide"),
-  spec_dir: z.string().min(1).default("docs/spec")
+  out_dir: SafeRelativeDirSchema.default("docs/guide"),
+  spec_dir: SafeRelativeDirSchema.default("docs/spec")
 }).strict();
 var PresetConfigSchema = z.object({
   id: SlugSchema,
@@ -476,8 +589,8 @@ var PlaybookManifestSchema = z.object({
   schemaVersion: z.literal(1),
   catalogVersion: z.string().min(1),
   lang: LangSchema.default("en"),
-  outDir: z.string().min(1).default("docs/guide"),
-  specDir: z.string().min(1).default("docs/spec"),
+  outDir: SafeRelativeDirSchema.default("docs/guide"),
+  specDir: SafeRelativeDirSchema.default("docs/spec"),
   disciplines: NonEmptyDisciplinesRecordSchema,
   domains: UniqueDomainsSchema,
   preset: SlugSchema.nullable().default(null),
@@ -768,11 +881,34 @@ function filterFragmentByLevel(fragment, level, filePath = "<fragment>") {
     checklist
   };
 }
+var SAFE_MATTER_OPTIONS = {
+  engines: {
+    yaml: (input) => {
+      const loaded = yaml.load(input);
+      if (loaded === null || loaded === void 0) {
+        return {};
+      }
+      if (typeof loaded !== "object" || Array.isArray(loaded)) {
+        throw new Error("Frontmatter must be a YAML mapping");
+      }
+      return loaded;
+    },
+    javascript: () => {
+      throw new Error("JavaScript frontmatter engine is disabled for security");
+    },
+    js: () => {
+      throw new Error("JavaScript frontmatter engine is disabled for security");
+    },
+    coffee: () => {
+      throw new Error("CoffeeScript frontmatter engine is disabled for security");
+    }
+  }
+};
 function parseModuleContent(rawContent, filePath) {
   const normalized = rawContent.replace(/\r\n/g, "\n");
   let parsedMatter;
   try {
-    parsedMatter = matter(normalized);
+    parsedMatter = matter(normalized, SAFE_MATTER_OPTIONS);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     throw new Error(`Failed to parse YAML frontmatter in ${filePath}: ${message}`);
@@ -809,7 +945,7 @@ function parseModuleContent(rawContent, filePath) {
   };
 }
 function parseModuleFile(filePath) {
-  return parseModuleContent(readFileSync(filePath, "utf8"), filePath);
+  return parseModuleContent(readFileSync2(filePath, "utf8"), filePath);
 }
 
 // cli/src/core/catalog.ts
@@ -817,7 +953,7 @@ function compareText(a, b) {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 function collectFiles(dir, predicate) {
-  if (!existsSync(dir)) {
+  if (!existsSync2(dir)) {
     return [];
   }
   const entries = readdirSync(dir, { withFileTypes: true }).sort(
@@ -825,7 +961,7 @@ function collectFiles(dir, predicate) {
   );
   const results = [];
   for (const entry of entries) {
-    const fullPath = join(dir, entry.name);
+    const fullPath = join2(dir, entry.name);
     if (entry.isDirectory()) {
       results.push(...collectFiles(fullPath, predicate));
     } else if (entry.isFile() && predicate(entry.name)) {
@@ -835,12 +971,12 @@ function collectFiles(dir, predicate) {
   return results;
 }
 function readCatalogVersion(rootDir) {
-  const pkgPath = join(rootDir, "package.json");
-  if (!existsSync(pkgPath)) {
+  const pkgPath = join2(rootDir, "package.json");
+  if (!existsSync2(pkgPath)) {
     return "0.0.0";
   }
   try {
-    const parsed = JSON.parse(readFileSync2(pkgPath, "utf8"));
+    const parsed = JSON.parse(readFileSync3(pkgPath, "utf8"));
     return typeof parsed.version === "string" && parsed.version.length > 0 ? parsed.version : "0.0.0";
   } catch {
     return "0.0.0";
@@ -848,7 +984,7 @@ function readCatalogVersion(rootDir) {
 }
 function loadYamlFile(filePath, label) {
   try {
-    return yaml.load(readFileSync2(filePath, "utf8"));
+    return yaml2.load(readFileSync3(filePath, "utf8"));
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     throw new Error(`Failed to parse YAML ${label} ${filePath}: ${message}`);
@@ -897,12 +1033,12 @@ function parsePresetFile(filePath, expectedDiscipline) {
   return { filePath, config: result.data };
 }
 function findYamlPath(dir, baseName) {
-  const yamlPath = join(dir, `${baseName}.yaml`);
-  if (existsSync(yamlPath)) {
+  const yamlPath = join2(dir, `${baseName}.yaml`);
+  if (existsSync2(yamlPath)) {
     return yamlPath;
   }
-  const ymlPath = join(dir, `${baseName}.yml`);
-  if (existsSync(ymlPath)) {
+  const ymlPath = join2(dir, `${baseName}.yml`);
+  if (existsSync2(ymlPath)) {
     return ymlPath;
   }
   return null;
@@ -932,17 +1068,17 @@ function computeBaseLevelForModule(mod, disciplines) {
   return highest;
 }
 function loadCatalog(rootDir) {
-  const resolvedRoot = resolve(rootDir);
-  if (!existsSync(resolvedRoot)) {
+  const resolvedRoot = resolve2(rootDir);
+  if (!existsSync2(resolvedRoot)) {
     throw new Error(`Catalog root does not exist: ${resolvedRoot}`);
   }
-  const disciplinesRoot = join(resolvedRoot, "disciplines");
+  const disciplinesRoot = join2(resolvedRoot, "disciplines");
   const disciplineMap = /* @__PURE__ */ new Map();
   const presetMap = /* @__PURE__ */ new Map();
-  if (existsSync(disciplinesRoot)) {
+  if (existsSync2(disciplinesRoot)) {
     const discEntries = readdirSync(disciplinesRoot, { withFileTypes: true }).filter((entry) => entry.isDirectory()).sort((a, b) => compareText(a.name, b.name));
     for (const entry of discEntries) {
-      const discDir = join(disciplinesRoot, entry.name);
+      const discDir = join2(disciplinesRoot, entry.name);
       const discFilePath = findYamlPath(discDir, "discipline");
       if (!discFilePath) {
         continue;
@@ -959,7 +1095,7 @@ function loadCatalog(rootDir) {
       const capFilePath = findYamlPath(discDir, "capabilities");
       const capabilities = capFilePath ? parseCapabilitiesFile(capFilePath, config.id) : null;
       const presetFiles = collectFiles(
-        join(discDir, "presets"),
+        join2(discDir, "presets"),
         (name) => name.endsWith(".yaml") || name.endsWith(".yml")
       );
       const discPresets = [];
@@ -984,11 +1120,11 @@ function loadCatalog(rootDir) {
         capabilitiesFilePath: capFilePath,
         capabilities,
         presets: discPresets,
-        specTemplatesDir: join(discDir, "templates", "spec")
+        specTemplatesDir: join2(discDir, "templates", "spec")
       });
     }
   }
-  const moduleFiles = collectFiles(join(resolvedRoot, "modules"), (name) => name.endsWith(".md"));
+  const moduleFiles = collectFiles(join2(resolvedRoot, "modules"), (name) => name.endsWith(".md"));
   const moduleMap = /* @__PURE__ */ new Map();
   for (const filePath of moduleFiles) {
     const mod = parseModuleFile(filePath);
@@ -1128,13 +1264,13 @@ function loadCatalog(rootDir) {
 
 // cli/src/core/form.ts
 import { readFileSync as readFileSync6 } from "fs";
-import yaml3 from "js-yaml";
+import yaml4 from "js-yaml";
 import { z as z2 } from "zod";
 
 // cli/src/core/generators.ts
 import { existsSync as existsSync4, mkdirSync as mkdirSync2, readFileSync as readFileSync5, writeFileSync as writeFileSync2 } from "fs";
 import { basename as basename2, dirname as dirname2, join as join4, resolve as resolve4 } from "path";
-import yaml2 from "js-yaml";
+import yaml3 from "js-yaml";
 
 // cli/src/core/groups.ts
 var DOMAIN_SECTION_ORDER = [
@@ -1794,85 +1930,15 @@ function formatRequirementLabel(ref, lang = DEFAULT_LANG) {
   return found ? pickText(found, lang) : `\`${ref}\``;
 }
 
-// cli/src/core/paths.ts
-import { existsSync as existsSync2, readFileSync as readFileSync3 } from "fs";
-import { dirname, join as join2, resolve as resolve2 } from "path";
-import { fileURLToPath } from "url";
-var PACKAGE_NAME = "specforge";
-var PLAYBOOK_DIR_NAME = ".playbook";
-function isSpecforgeRoot(dir) {
-  const pkgPath = join2(dir, "package.json");
-  if (!existsSync2(pkgPath)) {
-    return false;
-  }
-  try {
-    const parsed = JSON.parse(readFileSync3(pkgPath, "utf8"));
-    return parsed.name === PACKAGE_NAME;
-  } catch {
-    return false;
-  }
-}
-function resolvePackageRoot(fromUrl = import.meta.url) {
-  let current = dirname(fileURLToPath(fromUrl));
-  while (true) {
-    if (isSpecforgeRoot(current)) {
-      return current;
-    }
-    const parent = resolve2(current, "..");
-    if (parent === current) {
-      throw new Error(`Could not locate ${PACKAGE_NAME} package root from ${fromUrl}`);
-    }
-    current = parent;
-  }
-}
-function getPackagePaths(rootDir = resolvePackageRoot()) {
-  const root = resolve2(rootDir);
-  return {
-    root,
-    disciplinesDir: join2(root, "disciplines"),
-    modulesDir: join2(root, "modules"),
-    templatesDir: join2(root, "templates"),
-    docsDir: join2(root, "docs"),
-    packageJsonPath: join2(root, "package.json")
-  };
-}
-function getDisciplineDir(disciplineId, rootDir = resolvePackageRoot()) {
-  return join2(getPackagePaths(rootDir).disciplinesDir, disciplineId);
-}
-function getWorkspacePaths(projectRoot = process.cwd()) {
-  const resolvedRoot = resolve2(projectRoot);
-  const playbookDir = join2(resolvedRoot, PLAYBOOK_DIR_NAME);
-  return {
-    projectRoot: resolvedRoot,
-    playbookDir,
-    discoveryGuidePath: join2(playbookDir, "DISCOVERY_GUIDE.md"),
-    profilePath: join2(playbookDir, "profile.yaml"),
-    specChecklistPath: join2(playbookDir, "SPEC_CHECKLIST.md"),
-    playbookFormPath: join2(playbookDir, "PLAYBOOK_FORM.md"),
-    manifestPath: join2(playbookDir, "manifest.json"),
-    agentsMdPath: join2(resolvedRoot, "AGENTS.md")
-  };
-}
-function readPackageVersion(rootDir = resolvePackageRoot()) {
-  const { packageJsonPath } = getPackagePaths(rootDir);
-  const parsed = JSON.parse(readFileSync3(packageJsonPath, "utf8"));
-  if (typeof parsed.version !== "string" || parsed.version.length === 0) {
-    throw new Error(`Missing version field in ${packageJsonPath}`);
-  }
-  return parsed.version;
-}
-
 // cli/src/core/spec-templates.ts
 import { existsSync as existsSync3, mkdirSync, readFileSync as readFileSync4, writeFileSync } from "fs";
-import { basename, join as join3, resolve as resolve3 } from "path";
+import { basename, isAbsolute as isAbsolute2, join as join3, relative as relative2, resolve as resolve3 } from "path";
 var PROJECT_SPEC_L2_TEMPLATE = "PROJECT_SPEC_L2.md.tmpl";
 function normalizeSpecDir(specDir) {
-  const posix = (specDir ?? "docs/spec").replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/+$/, "");
-  return posix.length > 0 ? posix : "docs/spec";
+  return normalizeContainedRelativeDir(specDir, "docs/spec", "spec_dir");
 }
-function normalizeRelativeDir(dir, fallback) {
-  const posix = (dir ?? fallback).replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/+$/, "");
-  return posix.length > 0 ? posix : fallback;
+function normalizeRelativeDir(dir, fallback, label) {
+  return normalizeContainedRelativeDir(dir, fallback, label);
 }
 function renderTemplate(raw, replacements) {
   let rendered = raw.replace(/\r\n/g, "\n");
@@ -1968,9 +2034,13 @@ function writeSpecTemplates(options) {
   const resolvedRoot = resolve3(options.projectRoot);
   const lang = options.lang ?? DEFAULT_LANG;
   const discipline = options.discipline ?? "web";
-  const specDir = normalizeSpecDir(options.specDir);
-  const outDir = normalizeRelativeDir(options.outDir, "docs/guide");
-  const specDirPath = resolve3(resolvedRoot, specDir);
+  const { relativeDir: specDir, absolutePath: specDirPath } = resolveContainedDir(
+    resolvedRoot,
+    options.specDir,
+    "docs/spec",
+    "spec_dir"
+  );
+  const outDir = normalizeRelativeDir(options.outDir, "docs/guide", "out_dir");
   const projectName = options.projectName ?? basename(resolvedRoot);
   const templatesLangDir = resolveTemplatesLangDir(options, lang);
   const activeSpecDomains = resolveActiveSpecDomains(options.domains);
@@ -2001,7 +2071,11 @@ function writeSpecTemplates(options) {
   const overwritten = [];
   const skipped = [];
   for (const item of filesToWrite) {
-    const targetPath = join3(specDirPath, item.targetName);
+    const targetPath = resolve3(specDirPath, item.targetName);
+    const relTarget = relative2(specDirPath, targetPath);
+    if (relTarget.startsWith("..") || isAbsolute2(relTarget)) {
+      throw new Error(`Invalid SPEC target filename "${item.targetName}"`);
+    }
     const existed = existsSync3(targetPath);
     if (existed && !options.force) {
       skipped.push(targetPath);
@@ -2023,8 +2097,12 @@ function writeSpecTemplates(options) {
   const requiresAdr = options.level === "L4" || options.catalog?.getDiscipline(discipline)?.config.levels[options.level].requires_adr_dir === true;
   let adrDirPath = null;
   if (requiresAdr) {
-    const adrRel = normalizeRelativeDir(options.adrDir, "docs/adr");
-    adrDirPath = resolve3(resolvedRoot, adrRel);
+    adrDirPath = resolveContainedDir(
+      resolvedRoot,
+      options.adrDir,
+      "docs/adr",
+      "adr_dir"
+    ).absolutePath;
     mkdirSync(adrDirPath, { recursive: true });
     const adrReadmePath = join3(adrDirPath, "README.md");
     const existed = existsSync3(adrReadmePath);
@@ -2050,12 +2128,15 @@ function formatZodIssues2(issues) {
   return issues.map((issue) => `${issue.path.join(".") || "(root)"}: ${issue.message}`).join("; ");
 }
 function normalizeOutDir(outDir) {
-  const posix = outDir.replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/+$/, "");
-  return posix.length > 0 ? posix : "docs/guide";
+  return normalizeContainedRelativeDir(outDir, "docs/guide", "out_dir");
 }
 function writeGeneratedGuides(projectRoot, outDir, guides) {
-  const normalizedOut = normalizeOutDir(outDir);
-  const outDirPath = resolve4(projectRoot, normalizedOut);
+  const { absolutePath: outDirPath } = resolveContainedDir(
+    projectRoot,
+    outDir,
+    "docs/guide",
+    "out_dir"
+  );
   mkdirSync2(outDirPath, { recursive: true });
   const written = [];
   const unchanged = [];
@@ -2082,7 +2163,7 @@ function writeProfile(projectRoot, profile, customPath) {
   });
   const targetPath = customPath ? resolve4(projectRoot, customPath) : getWorkspacePaths(projectRoot).profilePath;
   mkdirSync2(dirname2(targetPath), { recursive: true });
-  const serialized = yaml2.dump(parsed, {
+  const serialized = yaml3.dump(parsed, {
     lineWidth: 100,
     noRefs: true,
     sortKeys: false
@@ -2099,7 +2180,7 @@ function readProfile(projectRoot, customPath) {
   }
   let parsed;
   try {
-    parsed = yaml2.load(readFileSync5(targetPath, "utf8"));
+    parsed = yaml3.load(readFileSync5(targetPath, "utf8"));
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     throw new Error(`Invalid YAML in ${targetPath}: ${message}`);
@@ -2370,14 +2451,14 @@ function deriveProfileDomains(catalog, disciplines, explicitDomains) {
       }
       const levelDef = loadedDisc.config.levels[entry.level];
       const matchedMode = entry.mode ? loadedDisc.config.modes.find((mode) => mode.id === entry.mode) : void 0;
+      for (const domain of levelDef.active_domains) {
+        domainSet.add(domain);
+      }
       if (matchedMode?.domains && matchedMode.domains.length > 0) {
         for (const domain of matchedMode.domains) {
           domainSet.add(domain);
         }
       } else {
-        for (const domain of levelDef.active_domains) {
-          domainSet.add(domain);
-        }
         for (const domain of levelDef.conditional_domains) {
           domainSet.add(domain);
         }
@@ -2762,10 +2843,10 @@ var YamlFormConfigSchema = z2.object({
   disciplines: z2.record(z2.string().min(1), DisciplineProfileEntrySchema).optional(),
   domains: z2.array(DomainSchema).optional(),
   modules: z2.array(z2.string().trim().min(1)).optional(),
-  out_dir: z2.string().trim().min(1).optional(),
-  outDir: z2.string().trim().min(1).optional(),
-  spec_dir: z2.string().trim().min(1).optional(),
-  specDir: z2.string().trim().min(1).optional()
+  out_dir: SafeRelativeDirSchema.optional(),
+  outDir: SafeRelativeDirSchema.optional(),
+  spec_dir: SafeRelativeDirSchema.optional(),
+  specDir: SafeRelativeDirSchema.optional()
 }).strict();
 function normalizeDisciplinesRecord(input) {
   const result = {};
@@ -2838,7 +2919,11 @@ function resolveFormState(catalog, options) {
       disciplines: disciplines2,
       domains: domains2,
       checkedDomains: new Set(domains2),
-      checkedModules: /* @__PURE__ */ new Set([...preset.config.modules, ...autoModules2]),
+      checkedModules: /* @__PURE__ */ new Set([
+        ...preset.config.modules,
+        ...autoModules2,
+        ...options.selectedModules ?? []
+      ]),
       outDir,
       specDir,
       highestLevel: getHighestProfileLevel(disciplines2)
@@ -2854,7 +2939,7 @@ function resolveFormState(catalog, options) {
     disciplines,
     domains,
     checkedDomains: new Set(domains),
-    checkedModules: new Set(autoModules),
+    checkedModules: /* @__PURE__ */ new Set([...autoModules, ...options.selectedModules ?? []]),
     outDir,
     specDir,
     highestLevel: getHighestProfileLevel(disciplines)
@@ -3290,7 +3375,7 @@ function parseMarkdownForm(content, sourceLabel) {
 function parseYamlForm(content, sourceLabel) {
   let raw;
   try {
-    raw = yaml3.load(content);
+    raw = yaml4.load(content);
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     throw new Error(`Failed to parse YAML in ${sourceLabel}: ${msg}`);
@@ -4713,10 +4798,10 @@ function generateWebFormHtml(catalog, options = {}) {
         }
 
         const modeDef = disc.modes.find((m) => m.id === state.mode);
-        const baseDomains = modeDef && modeDef.domains ? modeDef.domains : lvlDef.active_domains;
-        const nextDomains = new Set(baseDomains);
-        if (state.mode === "fullstack") {
-          for (const d of lvlDef.active_domains) nextDomains.add(d);
+        const nextDomains = new Set(lvlDef.active_domains);
+        if (modeDef && modeDef.domains && modeDef.domains.length > 0) {
+          for (const d of modeDef.domains) nextDomains.add(d);
+        } else {
           for (const d of lvlDef.conditional_domains) nextDomains.add(d);
         }
         state.domains = nextDomains;
@@ -4807,6 +4892,12 @@ function generateWebFormHtml(catalog, options = {}) {
 
       function pruneInvisibleSelections() {
         const cp = getCherryPickContext();
+        for (const d of Array.from(state.domains)) {
+          const core = moduleById.get(d + "/_core");
+          if (core && !isModuleVisible(core, cp)) {
+            state.domains.delete(d);
+          }
+        }
         for (const id of Array.from(state.selected)) {
           const mod = moduleById.get(id);
           if (!mod || !isModuleVisible(mod, cp)) {
@@ -5366,7 +5457,6 @@ function generateWebFormHtml(catalog, options = {}) {
             state.preset = null;
             if (input.checked) {
               state.cherryPicks.add(cp.id);
-              for (const d of cp.unlock_domains) state.domains.add(d);
               for (const mId of cp.auto_select_modules) state.selected.add(mId);
             } else {
               state.cherryPicks.delete(cp.id);
@@ -5914,25 +6004,30 @@ function runForm(options = {}) {
     io.stderr(error(messages.errors.missingProfile(resolve5(projectRoot, options.profile))));
     return 1;
   }
+  const cliCherryPicks = parseListInput(options.cherryPick);
   let disciplines = profile?.disciplines;
-  if (options.discipline || options.level) {
+  if (options.discipline || options.level || cliCherryPicks.length > 0) {
     const discId = options.discipline ?? Object.keys(profile?.disciplines ?? {})[0] ?? "web";
     const loadedDisc = catalog.getDiscipline(discId);
     if (!loadedDisc) {
       io.stderr(error(messages.errors.unknownDiscipline(discId)));
       return 1;
     }
-    const rawLevel = options.level?.toUpperCase() ?? profile?.disciplines[discId]?.level ?? "L3";
+    const baseEntry = profile?.disciplines[discId];
+    const rawLevel = options.level?.toUpperCase() ?? baseEntry?.level ?? "L3";
     const parsedLevel = LevelSchema.safeParse(rawLevel);
     if (!parsedLevel.success) {
       io.stderr(error(`Invalid level "${rawLevel}". Expected one of: L1, L2, L3, L4.`));
       return 1;
     }
+    const mergedCherryPicks = cliCherryPicks.length > 0 ? Array.from(/* @__PURE__ */ new Set([...baseEntry?.cherry_picks ?? [], ...cliCherryPicks])) : [...baseEntry?.cherry_picks ?? []];
     disciplines = {
+      ...profile?.disciplines ?? {},
       [discId]: {
         level: parsedLevel.data,
-        mode: loadedDisc.config.levels[parsedLevel.data].default_mode,
-        cherry_picks: parseListInput(options.cherryPick)
+        mode: baseEntry?.mode ?? loadedDisc.config.levels[parsedLevel.data].default_mode,
+        ...baseEntry?.exposure ? { exposure: baseEntry.exposure } : {},
+        cherry_picks: mergedCherryPicks
       }
     };
   }
@@ -7148,8 +7243,15 @@ async function runInit(options = {}) {
   let activeDomains;
   let selectedModules;
   let presetId = null;
-  let outDir = normalizeOutDir(options.out ?? loadedProfile?.out_dir ?? "docs/guide");
-  let specDir = normalizeSpecDir(options.specDir ?? loadedProfile?.spec_dir ?? "docs/spec");
+  let outDir;
+  let specDir;
+  try {
+    outDir = normalizeOutDir(options.out ?? loadedProfile?.out_dir ?? "docs/guide");
+    specDir = normalizeSpecDir(options.specDir ?? loadedProfile?.spec_dir ?? "docs/spec");
+  } catch (err) {
+    io.stderr(error(err instanceof Error ? err.message : String(err)));
+    return 1;
+  }
   if (options.config) {
     const configPath = resolve6(projectRoot, options.config);
     if (!existsSync6(configPath)) {
@@ -7350,8 +7452,13 @@ async function runInit(options = {}) {
     activeDomains = wizardResult.domains;
     selectedModules = wizardResult.selected;
     presetId = wizardResult.preset;
-    outDir = normalizeOutDir(wizardResult.outDir);
-    specDir = normalizeSpecDir(wizardResult.specDir);
+    try {
+      outDir = normalizeOutDir(wizardResult.outDir);
+      specDir = normalizeSpecDir(wizardResult.specDir);
+    } catch (err) {
+      io.stderr(error(err instanceof Error ? err.message : String(err)));
+      return 1;
+    }
   }
   const messages = getMessages(lang);
   const resolved = resolveSelection(catalog, {
@@ -7534,13 +7641,22 @@ function runKickoff(options = {}) {
       io.stderr(error(messages.errors.unknownPreset(options.preset)));
       return 1;
     }
+    let presetLevel = preset.config.level;
+    if (options.level) {
+      const parsedLevel = LevelSchema.safeParse(options.level.toUpperCase());
+      if (!parsedLevel.success) {
+        io.stderr(error(`Invalid level "${options.level}". Expected one of: L1, L2, L3, L4.`));
+        return 1;
+      }
+      presetLevel = parsedLevel.data;
+    }
     const extraCherryPicks = parseListInput2(options.cherryPick);
     const mergedCherryPicks = Array.from(
       /* @__PURE__ */ new Set([...preset.config.cherry_picks, ...extraCherryPicks])
     );
     disciplines = {
       [preset.config.discipline]: {
-        level: options.level ? LevelSchema.parse(options.level.toUpperCase()) : preset.config.level,
+        level: presetLevel,
         mode: options.mode ?? preset.config.mode,
         exposure: options.exposure ?? preset.config.exposure,
         cherry_picks: mergedCherryPicks
@@ -7621,8 +7737,15 @@ function runKickoff(options = {}) {
       }
     }
   }
-  const outDir = normalizeOutDir(options.guideOut ?? loadedProfile?.out_dir ?? "docs/guide");
-  const specDir = normalizeSpecDir(options.specDir ?? loadedProfile?.spec_dir ?? "docs/spec");
+  let outDir;
+  let specDir;
+  try {
+    outDir = normalizeOutDir(options.guideOut ?? loadedProfile?.out_dir ?? "docs/guide");
+    specDir = normalizeSpecDir(options.specDir ?? loadedProfile?.spec_dir ?? "docs/spec");
+  } catch (err) {
+    io.stderr(error(err instanceof Error ? err.message : String(err)));
+    return 1;
+  }
   const activeDomains = deriveProfileDomains(catalog, disciplines, explicitDomains);
   const highestLevel = getHighestProfileLevel(disciplines);
   const primaryDiscipline = Object.keys(disciplines).sort((a, b) => a.localeCompare(b, "en"))[0] ?? "web";
@@ -8164,11 +8287,16 @@ async function runReconfigure(options = {}) {
       nextSelected = Array.from(/* @__PURE__ */ new Set([...nextSelected, ...toAdd]));
       nextPreset = null;
     }
-    if (options.out) {
-      nextOutDir = normalizeOutDir(options.out);
-    }
-    if (options.specDir) {
-      nextSpecDir = normalizeSpecDir(options.specDir);
+    try {
+      if (options.out) {
+        nextOutDir = normalizeOutDir(options.out);
+      }
+      if (options.specDir) {
+        nextSpecDir = normalizeSpecDir(options.specDir);
+      }
+    } catch (err) {
+      io.stderr(error(err instanceof Error ? err.message : String(err)));
+      return 1;
     }
   } else {
     const wizardResult = await runWizard(catalog, {
@@ -8190,8 +8318,13 @@ async function runReconfigure(options = {}) {
     nextDisciplines = wizardResult.disciplines;
     nextDomains = wizardResult.domains;
     nextSelected = wizardResult.selected;
-    nextOutDir = normalizeOutDir(wizardResult.outDir);
-    nextSpecDir = normalizeSpecDir(wizardResult.specDir);
+    try {
+      nextOutDir = normalizeOutDir(wizardResult.outDir);
+      nextSpecDir = normalizeSpecDir(wizardResult.specDir);
+    } catch (err) {
+      io.stderr(error(err instanceof Error ? err.message : String(err)));
+      return 1;
+    }
     nextPreset = wizardResult.preset;
     const wizardHighest = getHighestProfileLevel(nextDisciplines);
     if (wizardHighest !== prevHighestLevel) {
@@ -8270,6 +8403,7 @@ async function runReconfigure(options = {}) {
     const formContent = generateMarkdownForm(catalog, {
       profile: updatedProfile,
       domains: resolved.activeDomains,
+      selectedModules: resolved.selected,
       presetId: nextPreset,
       lang: nextLang,
       specDir: nextSpecDir,
@@ -8608,7 +8742,7 @@ function runUpdate(options = {}) {
 // cli/src/core/validator.ts
 import { existsSync as existsSync9, readFileSync as readFileSync8, readdirSync as readdirSync2 } from "fs";
 import { join as join6, resolve as resolve11 } from "path";
-import yaml4 from "js-yaml";
+import yaml5 from "js-yaml";
 var CONTEXT_LEAK_PATTERNS = [
   { label: "@tryout/", regex: /@tryout\//i },
   { label: "siswa@tryout", regex: /siswa@tryout/i },
@@ -8890,7 +9024,7 @@ function validateCatalog(target) {
       scanContextLeakage(discFilePath, errors);
       let discConfig;
       try {
-        const raw = yaml4.load(readFileSync8(discFilePath, "utf8"));
+        const raw = yaml5.load(readFileSync8(discFilePath, "utf8"));
         const parsed = DisciplineConfigSchema.safeParse(raw);
         if (!parsed.success) {
           errors.push({
@@ -8945,7 +9079,7 @@ function validateCatalog(target) {
       if (capFilePath) {
         scanContextLeakage(capFilePath, errors);
         try {
-          const raw = yaml4.load(readFileSync8(capFilePath, "utf8"));
+          const raw = yaml5.load(readFileSync8(capFilePath, "utf8"));
           const parsed = CapabilitiesConfigSchema.safeParse(raw);
           if (!parsed.success) {
             errors.push({
@@ -8982,7 +9116,7 @@ function validateCatalog(target) {
       for (const presetPath of presetFiles) {
         scanContextLeakage(presetPath, errors);
         try {
-          const raw = yaml4.load(readFileSync8(presetPath, "utf8"));
+          const raw = yaml5.load(readFileSync8(presetPath, "utf8"));
           const parsed = PresetConfigSchema.safeParse(raw);
           if (!parsed.success) {
             errors.push({

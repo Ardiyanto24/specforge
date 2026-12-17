@@ -148,8 +148,15 @@ export async function runInit(options: InitCommandOptions = {}): Promise<number>
   let activeDomains: Domain[];
   let selectedModules: string[];
   let presetId: string | null = null;
-  let outDir = normalizeOutDir(options.out ?? loadedProfile?.out_dir ?? "docs/guide");
-  let specDir = normalizeSpecDir(options.specDir ?? loadedProfile?.spec_dir ?? "docs/spec");
+  let outDir: string;
+  let specDir: string;
+  try {
+    outDir = normalizeOutDir(options.out ?? loadedProfile?.out_dir ?? "docs/guide");
+    specDir = normalizeSpecDir(options.specDir ?? loadedProfile?.spec_dir ?? "docs/spec");
+  } catch (err) {
+    io.stderr(error(err instanceof Error ? err.message : String(err)));
+    return 1;
+  }
 
   if (options.config) {
     const configPath = resolve(projectRoot, options.config);
@@ -376,8 +383,13 @@ export async function runInit(options: InitCommandOptions = {}): Promise<number>
     activeDomains = wizardResult.domains;
     selectedModules = wizardResult.selected;
     presetId = wizardResult.preset;
-    outDir = normalizeOutDir(wizardResult.outDir);
-    specDir = normalizeSpecDir(wizardResult.specDir);
+    try {
+      outDir = normalizeOutDir(wizardResult.outDir);
+      specDir = normalizeSpecDir(wizardResult.specDir);
+    } catch (err) {
+      io.stderr(error(err instanceof Error ? err.message : String(err)));
+      return 1;
+    }
   }
 
   const messages = getMessages(lang);
