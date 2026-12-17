@@ -1,9 +1,13 @@
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   filterContentByLevel,
   filterFragmentByLevel,
   parseModuleContent,
+  parseModuleFile,
 } from "../src/core/parser.js";
+import { CONTEXT_LEAK_PATTERNS } from "../src/core/validator.js";
 
 const BASE_FRONTMATTER = `---
 id: frontend/_core
@@ -343,5 +347,53 @@ const a = 1;
 
 const b = 2;
 \`\`\``);
+  });
+});
+
+function collectMarkdownFiles(dir: string): string[] {
+  if (!existsSync(dir)) return [];
+  const results: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...collectMarkdownFiles(full));
+    } else if (entry.isFile() && entry.name.endsWith(".md")) {
+      results.push(full);
+    }
+  }
+  return results.sort();
+}
+
+describe("authored catalog modules under modules/", () => {
+  const modulesDir = resolve(import.meta.dirname, "../../modules");
+
+  it("parses every authored module with valid level blocks, checklists, and zero leakage", () => {
+    const files = collectMarkdownFiles(modulesDir);
+    expect(files.length).toBeGreaterThanOrEqual(14);
+
+    const seenIds = new Set<string>();
+    for (const file of files) {
+      const raw = readFileSync(file, "utf8");
+      for (const pattern of CONTEXT_LEAK_PATTERNS) {
+        expect(raw, `${file} leaked ${pattern.label}`).not.toMatch(pattern.regex);
+      }
+
+      const parsed = parseModuleFile(file);
+      expect(seenIds.has(parsed.frontmatter.id), `Duplicate ID: ${parsed.frontmatter.id}`).toBe(
+        false,
+      );
+      seenIds.add(parsed.frontmatter.id);
+
+      expect(parsed.frontmatter.title, `Em dash in title: ${file}`).not.toContain("—");
+      expect(parsed.frontmatter.description, `Em dash in description: ${file}`).not.toContain("—");
+
+      for (const frag of parsed.fragments) {
+        const atMin = filterFragmentByLevel(frag, parsed.frontmatter.min_level, file);
+        const atMax = filterFragmentByLevel(frag, parsed.frontmatter.max_level, file);
+        expect(atMin.body.length, `Empty body at min_level in ${file}`).toBeGreaterThan(0);
+        expect(atMin.checklist.length, `Need >= 2 checklist items at min_level in ${file}`).toBeGreaterThanOrEqual(2);
+        expect(atMax.checklist.length, `Need >= 2 checklist items at max_level in ${file}`).toBeGreaterThanOrEqual(2);
+      }
+    }
   });
 });
