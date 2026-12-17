@@ -1,0 +1,41 @@
+# PROJECT_SPEC - {{PROJECT_NAME}} (Level {{LEVEL}})
+
+> **Document Boundary (Anti-Duplication):** This unified Level 2 specification captures **WHAT** is being built and **WHY**. Do **not** duplicate technical coding standards, framework boilerplate, Git workflow, or deployment rules here; all AI execution standards live in `{{OUT_DIR}}/*_GUIDE.md`.
+>
+> Decision status tags: `[Decision]` | `[Proposal]` | `[Open]`
+
+---
+
+## 1. Product Purpose, Users & Scope
+- **Core Problem & Goal:** *(what real problem this app solves and how success is measured)* `[Open]`
+- **Primary Users & Roles (1-2 Simple Roles):** *(e.g. `member`, `admin`)* `[Open]`
+- **MVP Scope (In Scope):** *(list the essential workflows required for launch)* `[Open]`
+- **Explicitly Out of Scope:** *(list deferred features so AI does not over-engineer)* `[Open]`
+
+## 2. Core Features & Acceptance Criteria
+| ID | Feature | Priority | User Flow & Acceptance Criteria | Status |
+|---|---|---|---|---|
+| `F-01` | *(e.g. User Sign-In)* | `P0` | *(concrete observable outcome)* | `[Open]` |
+| `F-02` | *(e.g. Primary CRUD Flow)* | `P0` | *(concrete observable outcome)* | `[Open]` |
+
+## 3. Pages & Routes Overview
+| Route | Access (Public / Auth / Role) | Primary Screen Purpose & Key States | Status |
+|---|---|---|---|
+| `/` | Public | *(purpose)* | `[Open]` |
+| `/app` | Authenticated | *(purpose, empty/loading/error behavior)* | `[Open]` |
+
+## 4. Simplified Data Model
+| Entity / Table | Key Fields & Constraints | Relationships | Retention / Deletion | Status |
+|---|---|---|---|---|
+| *(e.g. `users`)* | *(id, email unique, role)* | *(relations)* | *(soft or hard delete)* | `[Open]` |
+
+## 5. API / BaaS Integration & Auth Summary
+- **Backend Mode:** *(Client-Only / BaaS Direct / Simple Custom Monolith)* `[Open]`
+- **Key Endpoints or BaaS Operations:** *(list resource paths or BaaS tables/RPCs and who can call them)* `[Open]`
+- **Authentication & Authorization Rules:** *(sign-in method, role boundaries)* `[Open]`
+- **External Services (if any):** *(e.g. transactional email, file storage, or cherry-picked payment webhooks)* `[Open]`
+
+## 6. Deployment Target & Non-Functional Expectations
+- **Target Hosting & Database:** *(e.g. Vercel + Supabase, Cloudflare + Turso, or single VPS)* `[Open]`
+- **Environment Variable Names (never real values):** *(e.g. `DATABASE_URL`, `AUTH_SECRET`)* `[Open]`
+- **Red Lines (Must Never Happen):** *(e.g. exposing another user's private records, unvalidated writes)* `[Open]`

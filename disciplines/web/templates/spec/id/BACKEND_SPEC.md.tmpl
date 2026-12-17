@@ -1,0 +1,36 @@
+# BACKEND_SPEC - {{PROJECT_NAME}}
+
+> **Batas Dokumen (Anti-Duplikasi):** Dokumen ini menetapkan **batas modul backend, inventaris kontrak API, background jobs, webhook, dan integrasi eksternal** (**APA & KENAPA**). **Jangan** mengulang urutan middleware framework, skema error standar, atau aturan testing dari `{{OUT_DIR}}/BACKEND_GUIDE.md`.
+>
+> Status tiap keputusan: `[Putusan]` | `[Usulan]` | `[Terbuka]`
+
+---
+
+## 1. Ringkasan Stack Backend & Bridges
+- **Bahasa, Framework & Topologi:** *(mis. Go Echo, modular-monolith, three-layer)* `[Terbuka]`
+- **Jalur Akses Jaringan & Protokol:** *(mis. BFF / Reverse Proxy, REST Contract-First OpenAPI)* `[Terbuka]`
+- **Transport Auth & Konvensi:** *(mis. DB Session HttpOnly Cookie, JSON snake_case, URL versioning)* `[Terbuka]`
+- **Realtime & Background Jobs:** *(mis. none / SSE / DB-backed queue)* `[Terbuka]`
+
+## 2. Pemetaan Fitur ke Modul Backend
+| Modul / Bounded Context | Fitur Terkait | Tanggung Jawab Utama | Entitas / Event yang Dimiliki | Status |
+|---|---|---|---|---|
+| *(mis. `orders`)* | `F-01`, `F-02` | *(siklus order & orkestrasi checkout)* | *(orders, order_items)* | `[Terbuka]` |
+
+## 3. Inventaris Kontrak API
+*(Tautkan ke file kontrak `openapi.yaml` / `.graphql` / `.proto` bila pola contract-first aktif.)*
+
+| Method & Path | ID Fitur | Auth / Peran | Wajib `Idempotency-Key` | Pagination / Tier Rate-Limit | Ringkasan & Kode Error | Status |
+|---|---|---|---|---|---|---|
+| `POST /api/v1/orders` | `F-01` | `customer` | Ya | Write standar | Membuat order; `order.out_of_stock` | `[Terbuka]` |
+
+## 4. Background Jobs, Scheduled Cron & Webhook
+### Background Jobs & Cron
+| Nama Job / Cron | Pemicu / Jadwal | Strategi Idempotency | Kebijakan Retry & DLQ | Status |
+|---|---|---|---|---|
+| *(mis. `send-order-receipt`)* | Event asinkron | Deduplikasi dengan `order_id` | Exponential backoff, maks 5 | `[Terbuka]` |
+
+### Inbound Webhook & Outbound External API
+| Sistem Eksternal | Arah | Endpoint / Event | Kebijakan Verifikasi, Timeout & Fallback | Status |
+|---|---|---|---|---|
+| *(mis. Payment Gateway)* | Inbound Webhook | `POST /webhooks/payment` | Verifikasi HMAC + jendela replay + idempotency ledger | `[Terbuka]` |

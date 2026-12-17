@@ -1,0 +1,45 @@
+# OPS_SPEC - {{PROJECT_NAME}}
+
+> **Batas Dokumen (Anti-Duplikasi):** Dokumen ini menetapkan **peta penempatan infrastruktur, environment, domain, sizing, alur deploy/rollback, inventaris nama secret (tanpa nilai), dan jadwal backup** (**APA & KENAPA**). **Jangan** mengulang pengerasan Dockerfile, sintaks container non-root, atau template konfigurasi reverse proxy dari `{{OUT_DIR}}/OPS_GUIDE.md`.
+>
+> Status tiap keputusan: `[Putusan]` | `[Usulan]` | `[Terbuka]`
+
+---
+
+## 1. Peta Penempatan Infrastruktur
+*(Dokumentasikan lokasi tiap komponen runtime, eksposur jaringan publik/privat, dan jalur masuk trafik.)*
+
+| Komponen | Hosting / Penempatan Node | Eksposur Jaringan (Publik / Privat) | Model Scaling / Redundansi | Status |
+|---|---|---|---|---|
+| Frontend / BFF | *(mis. Vercel / VPS App Node)* | Publik (`443` via Proxy/CDN) | *(auto-scale atau N replika)* | `[Terbuka]` |
+| Backend API | *(mis. VPS App Node x2 di belakang LB)* | Privat (hanya via BFF / Proxy / LB) | *(stateless, dicek `/readyz`)* | `[Terbuka]` |
+| Database (Primary / Replica) | *(mis. VPS DB Khusus / Managed PG)* | Ketat Privat (tanpa port publik) | *(single-node atau primary-replica)* | `[Terbuka]` |
+| Cache / Queue (Redis/Valkey) | *(mis. Node DB/Infra Privat)* | Ketat Privat | *(kebijakan persistensi/eviction)* | `[Terbuka]` |
+| Object Storage & CDN | *(mis. Cloudflare R2 / S3 + CDN)* | Baca publik (aset publik) / Signed privat | HA Terkelola | `[Terbuka]` |
+
+## 2. Inventaris Environment, Domain & Jaringan
+| Environment | Domain Utama | Tujuan | Pemicu Deploy | Status |
+|---|---|---|---|---|
+| `dev` | `localhost` | Pengembangan lokal | Lokal | `[Terbuka]` |
+| `staging` | *(mis. `staging.example.com`)* | QA pra-rilis & uji migrasi | Merge ke `staging` / `main` | `[Terbuka]` |
+| `prod` | *(mis. `app.example.com`)* | Trafik pelanggan produksi | Tag rilis / promosi disetujui | `[Terbuka]` |
+
+## 3. Sizing, Scaling & Guardrail Kapasitas
+- **Sizing Awal Compute & Memori:** *(CPU/RAM/disk per node)* `[Terbuka]`
+- **Pemicu Scale-Up / Scale-Out:** *(ambang CPU, memori, koneksi DB, atau antrean queue)* `[Terbuka]`
+
+## 4. Alur CI/CD, Migrasi & Rollback
+- **Strategi Deploy:** *(mis. `rolling-standard` / `zero-downtime-blue-green` / `canary-feature-flags`)* `[Terbuka]`
+- **Urutan Eksekusi Migrasi:** *(kapan migrasi skema dijalankan relatif terhadap rollout aplikasi)* `[Terbuka]`
+- **Prosedur & Target Waktu Rollback:** *(cara mengembalikan image/rilis aplikasi secara aman tanpa merusak data)* `[Terbuka]`
+
+## 5. Inventaris Secret (Hanya Nama - Dilarang Menulis Nilai Asli)
+| Nama Secret | Layanan | Mekanisme Penyimpanan (`env-vps` / `platform-managed` / `secret-manager`) | Kebijakan Rotasi | Status |
+|---|---|---|---|---|
+| `DATABASE_URL` | Backend, Migrator | *(penyimpanan)* | *(mis. 90 hari atau saat insiden)* | `[Terbuka]` |
+| `SESSION_SECRET` | Backend / BFF | *(penyimpanan)* | *(jadwal rotasi)* | `[Terbuka]` |
+
+## 6. Eksekusi Backup, Uji Restore & RPO / RTO
+- **Jadwal Backup & Target Off-Site:** *(mis. base backup harian + pengarsipan WAL berkelanjutan ke bucket region terpisah)* `[Terbuka]`
+- **Jadwal Uji Restore (Restore Drill):** *(mis. uji restore otomatis bulanan ke DB staging sementara)* `[Terbuka]`
+- **Target RPO / RTO Terkonfirmasi:** *(wajib sinkron dengan `DATABASE_SPEC.md`)* `[Terbuka]`

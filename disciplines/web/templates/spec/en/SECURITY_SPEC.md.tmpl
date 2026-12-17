@@ -1,0 +1,34 @@
+# SECURITY_SPEC - {{PROJECT_NAME}}
+
+> **Document Boundary (Anti-Duplication):** This document defines **threat exposure, authorization matrices, PII classification, critical assets, anti-abuse targets, and audit requirements** (**WHAT & WHY**). Do **not** repeat OWASP coding mechanics, CSP/header syntax, or CI scanner setup from `{{OUT_DIR}}/SECURITY_GUIDE.md`.
+>
+> Decision status tags: `[Decision]` | `[Proposal]` | `[Open]`
+
+---
+
+## 1. Exposure Profile & Security Posture
+- **User Exposure Profile:** *(e.g. `controlled-internal` / `public-standard` / `high-risk-regulated`)* `[Open]`
+- **Compliance & Regulatory Scope:** *(e.g. UU PDP, GDPR, PCI-DSS scope reduction, or internal policy)* `[Open]`
+- **Top Threat Scenarios for This Product:** *(e.g. account takeover, credential stuffing, IDOR across tenants, forged payment webhooks)* `[Open]`
+
+## 2. Authorization Matrix (RBAC / ABAC & Anti-IDOR)
+| Role / Principal | Resource / Action | Access Scope (Own / Tenant / Global) | Ownership / Anti-IDOR Rule | Status |
+|---|---|---|---|---|
+| `customer` | Read/update order | Own records only | Server validates `order.user_id === session.userId` | `[Open]` |
+| `admin` | Manage catalog / refunds | Global or scoped org | Explicit permission check + audit log | `[Open]` |
+
+## 3. Sensitive Data & PII Classification
+| Entity / Field | Classification (`Public` / `Internal` / `PII` / `Secret`) | Storage Treatment (Plain / Encrypted / Hashed) | Log / UI Redaction Rule | Retention / Erasure Policy | Status |
+|---|---|---|---|---|---|
+| `users.email` | `PII` | Standard encrypted at rest | Mask in logs (`a***@domain`) | Delete/anonymize on account deletion | `[Open]` |
+| `users.national_id` | `PII` (Regulated) | Column-level encrypted | Never logged; last-4 only in UI | Statutory retention window | `[Open]` |
+
+## 4. Critical Assets, Anti-Abuse & Authentication Controls
+- **Rate-Limit Tiers & Protected Flows:** *(login, OTP/password reset, registration, checkout, public search)* `[Open]`
+- **Bot / WAF / Captcha Triggers:** *(which public flows require bot defense)* `[Open]`
+- **MFA / Privileged Access Policy:** *(which roles require MFA or SSO)* `[Open]`
+- **Webhook & File Upload Trust Boundaries:** *(allowed MIME types, max file size, webhook signature sources)* `[Open]`
+
+## 5. Security Audit Trail Policy
+- **Events Requiring Immutable / Structured Audit Logs:** *(login failures, role changes, privilege elevation, refunds, PII exports, webhook overrides)* `[Open]`
+- **Audit Retention Period & Access Restrictions:** *(e.g. 365 days minimum, append-only, read restricted to security/admin)* `[Open]`

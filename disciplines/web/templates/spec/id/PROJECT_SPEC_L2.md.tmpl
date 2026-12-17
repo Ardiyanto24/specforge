@@ -1,0 +1,41 @@
+# PROJECT_SPEC - {{PROJECT_NAME}} (Level {{LEVEL}})
+
+> **Batas Dokumen (Anti-Duplikasi):** Spesifikasi terpadu Level 2 ini mencatat **APA** yang dibangun dan **KENAPA**. **Jangan** menyalin standar coding teknis, boilerplate framework, alur Git, atau aturan deploy di sini; seluruh aturan eksekusi AI berada di `{{OUT_DIR}}/*_GUIDE.md`.
+>
+> Status tiap keputusan: `[Putusan]` | `[Usulan]` | `[Terbuka]`
+
+---
+
+## 1. Tujuan Produk, Pengguna & Ruang Lingkup
+- **Masalah Inti & Tujuan:** *(masalah nyata yang diselesaikan aplikasi ini dan ukuran keberhasilannya)* `[Terbuka]`
+- **Pengguna Utama & Peran (1-2 Peran Sederhana):** *(mis. `member`, `admin`)* `[Terbuka]`
+- **Ruang Lingkup MVP (Masuk Lingkup):** *(daftar alur esensial untuk rilis awal)* `[Terbuka]`
+- **Eksplisit Di Luar Ruang Lingkup:** *(fitur yang ditunda agar AI tidak over-engineering)* `[Terbuka]`
+
+## 2. Fitur Inti & Kriteria Penerimaan
+| ID | Fitur | Prioritas | Alur Pengguna & Kriteria Penerimaan | Status |
+|---|---|---|---|---|
+| `F-01` | *(mis. Login Pengguna)* | `P0` | *(hasil nyata yang dapat diverifikasi)* | `[Terbuka]` |
+| `F-02` | *(mis. Alur CRUD Utama)* | `P0` | *(hasil nyata yang dapat diverifikasi)* | `[Terbuka]` |
+
+## 3. Peta Halaman & Rute
+| Rute | Akses (Publik / Login / Peran) | Tujuan Layar & State Utama | Status |
+|---|---|---|---|
+| `/` | Publik | *(tujuan)* | `[Terbuka]` |
+| `/app` | Terautentikasi | *(tujuan, perilaku state empty/loading/error)* | `[Terbuka]` |
+
+## 4. Model Data Sederhana
+| Entitas / Tabel | Field Kunci & Constraint | Relasi | Kebijakan Retensi / Hapus | Status |
+|---|---|---|---|---|
+| *(mis. `users`)* | *(id, email unik, role)* | *(relasi)* | *(soft atau hard delete)* | `[Terbuka]` |
+
+## 5. Ringkasan API / BaaS & Autentikasi
+- **Mode Backend:** *(Client-Only / BaaS Direct / Custom Monolith Sederhana)* `[Terbuka]`
+- **Endpoint atau Operasi BaaS Utama:** *(daftar path resource atau tabel/RPC BaaS serta hak panggilnya)* `[Terbuka]`
+- **Aturan Autentikasi & Otorisasi:** *(metode login, batas antar peran)* `[Terbuka]`
+- **Layanan Eksternal (jika ada):** *(mis. email transaksional, penyimpanan file, atau webhook pembayaran via cherry-pick)* `[Terbuka]`
+
+## 6. Target Deploy & Ekspektasi Non-Fungsional
+- **Target Hosting & Database:** *(mis. Vercel + Supabase, Cloudflare + Turso, atau 1 VPS)* `[Terbuka]`
+- **Daftar Nama Environment Variable (jangan tulis nilainya):** *(mis. `DATABASE_URL`, `AUTH_SECRET`)* `[Terbuka]`
+- **Garis Merah (Red Lines):** *(mis. data pengguna lain tidak boleh bocor, larangan write tanpa validasi)* `[Terbuka]`

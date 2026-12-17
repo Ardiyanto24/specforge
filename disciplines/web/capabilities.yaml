@@ -1,0 +1,204 @@
+discipline: web
+guardrail:
+  warning_threshold: 3
+capabilities:
+  - id: baas-form-persistence
+    title:
+      en: BaaS Form & Lead Persistence
+      id: Persistensi Form & Leads ke BaaS
+    description:
+      en: Store contact form submissions, waitlists, or leads from an L1 static site into a lightweight BaaS table or SQLite endpoint without adding a full custom backend or user auth.
+      id: Menyimpan isian form kontak, waitlist, atau leads dari situs statis L1 ke tabel BaaS ringan atau endpoint SQLite tanpa menarik aturan backend kustom atau autentikasi penuh.
+    why_it_matters:
+      en: Static landing pages often need to capture leads reliably without forcing an entire backend server, while still protecting against spam bots, leaked write keys, and malformed payloads.
+      id: Landing page statis sering perlu menyimpan data leads secara andal tanpa membangun server backend penuh, sambil tetap melindungi dari spam bot, kebocoran kunci tulis, dan payload rusak.
+    from_level: L2
+    allowed_base_levels:
+      - L1
+    unlock_domains: []
+    unlock_spec_files: []
+    unlock_modules:
+      - bridges/web/baas-form-persistence
+    auto_select_modules:
+      - bridges/web/baas-form-persistence
+
+  - id: payment-webhook-integrity
+    title:
+      en: Payment & Webhook Integrity
+      id: Integritas Pembayaran & Webhook
+    description:
+      en: Enable production-grade payment webhook signature verification, replay protection, Idempotency-Key mutations, and versioned database migration rules on an L2 MVP.
+      id: Mengaktifkan verifikasi signature webhook pembayaran berstandar produksi, proteksi replay, mutasi Idempotency-Key, dan disiplin migrasi database berversi pada MVP L2.
+    why_it_matters:
+      en: Real money bugs (double charges, spoofed payment callbacks, or floating-point rounding drift) destroy user trust immediately, even in an early MVP.
+      id: Bug pada uang nyata (tagihan ganda, callback pembayaran palsu, atau selisih pembulatan float) langsung merusak kepercayaan pengguna bahkan pada tahap MVP awal.
+    from_level: L3
+    allowed_base_levels:
+      - L2
+    unlock_domains:
+      - security
+    unlock_spec_files: []
+    unlock_modules:
+      - backend/addons/payment-webhooks
+      - bridges/conventions/idempotency-key
+      - security/abuse-defense/financial-webhook-hardening
+      - database/_core
+    auto_select_modules:
+      - backend/addons/payment-webhooks
+      - bridges/conventions/idempotency-key
+      - security/abuse-defense/financial-webhook-hardening
+
+  - id: security-hardening-pack
+    title:
+      en: Security Hardening Pack
+      id: Paket Pengerasan Keamanan (Security Pack)
+    description:
+      en: Activate the dedicated SECURITY_SPEC and SECURITY_GUIDE pair early at L2 for apps handling sensitive user data or exposed to untrusted public traffic.
+      id: Mengaktifkan pasangan SECURITY_SPEC dan SECURITY_GUIDE lebih awal di L2 untuk aplikasi yang menangani data sensitif atau trafik publik tak tepercaya.
+    why_it_matters:
+      en: Defining authorization matrices, PII classification, and anti-abuse rules up front prevents costly emergency rewrites once real users arrive.
+      id: Menetapkan matriks otorisasi, klasifikasi PII, dan pertahanan anti-abuse sejak awal mencegah perombakan darurat yang mahal saat pengguna nyata mulai berdatangan.
+    from_level: L3
+    allowed_base_levels:
+      - L2
+    unlock_domains:
+      - security
+    unlock_spec_files:
+      - SECURITY_SPEC.md
+    unlock_modules: []
+    auto_select_modules: []
+
+  - id: observability-pack
+    title:
+      en: Observability & Alerting Pack
+      id: Paket Observability & Alerting
+    description:
+      en: Activate the dedicated OBSERVABILITY_SPEC and OBSERVABILITY_GUIDE pair early at L2 for structured correlation IDs, active error tracking, uptime probes, and alerts.
+      id: Mengaktifkan pasangan OBSERVABILITY_SPEC dan OBSERVABILITY_GUIDE lebih awal di L2 untuk correlation ID terstruktur, error tracking aktif, uptime probe, dan alerting.
+    why_it_matters:
+      en: Without structured logs, correlation IDs, and active error alerts, production failures are discovered by angry users instead of your team.
+      id: Tanpa log terstruktur, correlation ID, dan alert error aktif, kegagalan produksi baru ketahuan dari keluhan pengguna alih-alih terdeteksi lebih dulu oleh tim.
+    from_level: L3
+    allowed_base_levels:
+      - L2
+    unlock_domains:
+      - observability
+    unlock_spec_files:
+      - OBSERVABILITY_SPEC.md
+    unlock_modules: []
+    auto_select_modules: []
+
+  - id: background-jobs-queue
+    title:
+      en: Background Jobs & Queue Pack
+      id: Paket Background Jobs & Queue
+    description:
+      en: Unlock durable background job queues (DB-backed or Redis), scheduled cron jobs with distributed locks, and transactional notifications on an L2 MVP.
+      id: Membuka antrean background job andal (berbasis DB atau Redis), scheduled cron dengan distributed lock, serta notifikasi transaksional pada MVP L2.
+    why_it_matters:
+      en: Sending emails, generating PDFs, or calling slow third-party APIs inside HTTP request handlers causes timeouts and drops work silently when a server restarts.
+      id: Mengirim email, membuat PDF, atau memanggil API eksternal lambat di dalam request HTTP memicu timeout dan membuat pekerjaan hilang diam-diam saat server restart.
+    from_level: L3
+    allowed_base_levels:
+      - L2
+    unlock_domains: []
+    unlock_spec_files: []
+    unlock_modules:
+      - backend/jobs/db-backed-queue
+      - backend/jobs/redis-queue
+      - backend/jobs/scheduled-cron-jobs
+      - backend/addons/transactional-notif
+      - database/cache/redis-valkey-cache
+    auto_select_modules:
+      - backend/addons/transactional-notif
+
+  - id: multi-tenant-isolation
+    title:
+      en: Multi-Tenant Hard Isolation
+      id: Isolasi Keras Multi-Tenant
+    description:
+      en: Unlock B2B multi-tenant data modeling, PostgreSQL Row-Level Security (RLS) or multi-role/multi-schema isolation, and tenant-isolated ABAC on an L3 app.
+      id: Membuka pemodelan data multi-tenant B2B, PostgreSQL Row-Level Security (RLS) atau isolasi multi-role/multi-schema, serta ABAC terisolasi tenant pada aplikasi L3.
+    why_it_matters:
+      en: A single missing WHERE tenant_id clause in a multi-organization SaaS leaks one customer's private data to another; database-level isolation turns that bug into an impossibility.
+      id: Satu saja klausa WHERE tenant_id yang terlupa di SaaS multi-organisasi dapat membocorkan data satu klien ke klien lain; isolasi di level database menutup celah ini secara struktural.
+    from_level: L4
+    allowed_base_levels:
+      - L3
+    unlock_domains: []
+    unlock_spec_files: []
+    unlock_modules:
+      - database/tenancy/multi-tenant
+      - database/isolation/rls
+      - database/isolation/multi-role
+      - database/schema/multi-schema
+      - security/authorization/abac-tenant-isolated
+    auto_select_modules: []
+
+  - id: audit-compliance-pack
+    title:
+      en: Audit & Regulated Compliance Pack
+      id: Paket Audit & Kepatuhan Teregulasi
+    description:
+      en: Unlock append-only audit log ledgers, column-level encryption, tamper-evident security trails, and encrypted vault compliance rules on an L3 app.
+      id: Membuka audit log ledger append-only, enkripsi tingkat kolom, jejak keamanan anti-ubah, serta aturan kepatuhan vault terenkripsi pada aplikasi L3.
+    why_it_matters:
+      en: Regulated industries and financial workflows need cryptographic proof of who changed sensitive records and protection if raw database backups are ever exposed.
+      id: Industri teregulasi dan alur finansial memerlukan bukti kriptografis siapa yang mengubah data sensitif serta perlindungan apabila backup database mentah bocor.
+    from_level: L4
+    allowed_base_levels:
+      - L3
+    unlock_domains: []
+    unlock_spec_files: []
+    unlock_modules:
+      - database/addons/audit-log-ledger
+      - database/addons/column-encryption
+      - security/audit-trail/immutable-tamper-evident
+      - security/data-protection/encrypted-vault-compliance
+    auto_select_modules:
+      - database/addons/audit-log-ledger
+      - database/addons/column-encryption
+
+  - id: high-availability-db
+    title:
+      en: High-Availability Database Pack
+      id: Paket Database High-Availability
+    description:
+      en: Unlock Primary-Replica read scaling, dedicated connection pooling (PgBouncer/Supavisor), and zero-downtime expand/contract schema migrations on an L3 app.
+      id: Membuka replikasi Primary-Replica untuk scaling baca, connection pooler khusus (PgBouncer/Supavisor), serta migrasi skema zero-downtime expand/contract pada aplikasi L3.
+    why_it_matters:
+      en: High traffic exhausts database connections and turns blocking ALTER TABLE locks into full outages; pooling, read replicas, and expand/contract migrations keep the app online during growth.
+      id: Trafik tinggi cepat menghabiskan koneksi database dan membuat ALTER TABLE memblokir seluruh aplikasi; pooler, read replica, dan migrasi expand/contract menjaga layanan tetap hidup saat bertumbuh.
+    from_level: L4
+    allowed_base_levels:
+      - L3
+    unlock_domains: []
+    unlock_spec_files: []
+    unlock_modules:
+      - database/replication/primary-replica
+      - database/addons/connection-pooler
+      - database/addons/zero-downtime-expand-contract
+    auto_select_modules:
+      - database/addons/connection-pooler
+      - database/addons/zero-downtime-expand-contract
+
+  - id: multi-app-monorepo
+    title:
+      en: Multi-App Monorepo & Shared Design System
+      id: Monorepo Multi-App & Shared Design System
+    description:
+      en: Unlock multi-app frontend monorepo rules, a shared internal design system package, and scoped per-package Git versioning on an L3 project.
+      id: Membuka aturan monorepo frontend multi-app, paket shared design system internal, serta versioning Git scoped per paket pada proyek L3.
+    why_it_matters:
+      en: Sharing UI components and API contracts across a public portal, admin console, and partner app without strict monorepo boundaries quickly degrades into copy-paste drift.
+      id: Berbagi komponen UI dan kontrak API antara portal publik, konsol admin, dan aplikasi mitra tanpa batas monorepo yang tegas cepat berubah menjadi duplikasi yang tidak sinkron.
+    from_level: L4
+    allowed_base_levels:
+      - L3
+    unlock_domains: []
+    unlock_spec_files: []
+    unlock_modules:
+      - frontend/topology/multi-app-monorepo
+      - frontend/components/shared-design-system
+      - git/versioning/scoped
+    auto_select_modules: []

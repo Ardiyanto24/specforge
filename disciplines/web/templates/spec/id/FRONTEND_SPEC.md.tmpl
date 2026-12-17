@@ -1,0 +1,35 @@
+# FRONTEND_SPEC - {{PROJECT_NAME}}
+
+> **Batas Dokumen (Anti-Duplikasi):** Dokumen ini menetapkan **peta rute, strategi rendering, kebutuhan layar, validasi form, dan add-ons frontend aktif** (**APA & KENAPA**). **Jangan** mengulang arsitektur komponen, aturan CSS, checklist aksesibilitas, atau aturan testing dari `{{OUT_DIR}}/FRONTEND_GUIDE.md`.
+>
+> Status tiap keputusan: `[Putusan]` | `[Usulan]` | `[Terbuka]`
+
+---
+
+## 1. Ringkasan Stack Frontend
+- **Framework & Topologi:** *(mis. Next.js App Router, single-app)* `[Terbuka]`
+- **Styling & Lapisan Komponen:** *(mis. Tailwind CSS + komponen headless milik sendiri)* `[Terbuka]`
+- **Data Fetching & State:** *(mis. RSC server fetch + RHF/Zod + URL searchParams)* `[Terbuka]`
+- **Target Deploy:** *(mis. Docker / Vercel / Cloudflare)* `[Terbuka]`
+
+## 2. Peta Rute, Autentikasi, Rendering & Caching
+| Pola Rute | ID Fitur | Penjaga Auth / Peran | Mode Rendering (`SSG`/`CSR`/`SSR`/`ISR`) | Kebijakan Cache / Revalidasi | Status |
+|---|---|---|---|---|---|
+| `/` | `F-01` | Publik | `ISR` | *(mis. revalidate 300 detik atau tag)* | `[Terbuka]` |
+| `/app/dashboard` | `F-02` | Terautentikasi | `SSR` | `no-store` (dinamis per pengguna) | `[Terbuka]` |
+
+## 3. Terjemahan Fitur ke Layar, UI State & Kontrak Form
+### Layar: *(Nama Rute / Tampilan)* `[Terbuka]`
+- **Fitur Terkait:** `F-01`
+- **Aksi Utama Pengguna:** *(apa yang bisa dilihat, disaring, diurutkan, dibuat, diubah, atau dihapus)*
+- **URL State (`searchParams`):** *(parameter query yang dipertahankan agar tautan bisa dibagikan, mis. `q`, `page`, `sort`)*
+- **UI State Wajib:**
+  - **Loading:** *(ekspektasi skeleton atau indikator muat)*
+  - **Empty:** *(pesan saat kosong + tombol aksi lanjut)*
+  - **Error / Degraded:** *(pesan ramah pengguna + tombol coba lagi)*
+- **Field Form & Aturan Validasi Bisnis:** *(nama field, wajib isi, batas nilai bisnis)*
+
+## 4. Spesifikasi Add-Ons Frontend Aktif
+- **Locale / i18n:** *(daftar bahasa, bahasa default, strategi URL, atau single-locale)* `[Terbuka]`
+- **SEO & Penemuan Publik:** *(rute terindeks vs rute privat `noindex`, kebutuhan structured data)* `[Terbuka]`
+- **Rich Content / Offline / Data-Heavy UI:** *(isi hanya jika aktif pada proyek ini)* `[Terbuka]`

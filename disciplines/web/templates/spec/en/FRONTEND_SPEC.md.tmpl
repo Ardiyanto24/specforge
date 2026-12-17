@@ -1,0 +1,35 @@
+# FRONTEND_SPEC - {{PROJECT_NAME}}
+
+> **Document Boundary (Anti-Duplication):** This document defines **frontend routes, rendering decisions, screen requirements, form validations, and active add-ons** (**WHAT & WHY**). Do **not** repeat component architecture, CSS rules, accessibility implementation checklists, or testing guidelines from `{{OUT_DIR}}/FRONTEND_GUIDE.md`.
+>
+> Decision status tags: `[Decision]` | `[Proposal]` | `[Open]`
+
+---
+
+## 1. Frontend Stack Summary
+- **Framework & Topology:** *(e.g. Next.js App Router, single-app)* `[Open]`
+- **Styling & Component Layer:** *(e.g. Tailwind CSS + headless-owned primitives)* `[Open]`
+- **Data Fetching & State:** *(e.g. RSC server fetch + RHF/Zod + URL searchParams)* `[Open]`
+- **Deployment Target:** *(e.g. Docker / Vercel / Cloudflare)* `[Open]`
+
+## 2. Route, Auth, Rendering & Caching Map
+| Route Pattern | Feature ID | Auth / Role Guard | Rendering Mode (`SSG`/`CSR`/`SSR`/`ISR`) | Cache / Revalidation Policy | Status |
+|---|---|---|---|---|---|
+| `/` | `F-01` | Public | `ISR` | *(e.g. revalidate 300s or tag)* | `[Open]` |
+| `/app/dashboard` | `F-02` | Authenticated | `SSR` | `no-store` (per-user dynamic) | `[Open]` |
+
+## 3. Feature-to-Screen Translation, UI States & Form Contracts
+### Screen: *(Route / View Name)* `[Open]`
+- **Linked Feature(s):** `F-01`
+- **Primary User Actions:** *(what the user can view, filter, sort, create, update, or delete)*
+- **URL State (`searchParams`):** *(query params preserved for sharing/back navigation, e.g. `q`, `page`, `sort`)*
+- **Required UI States:**
+  - **Loading:** *(skeleton or loading layout expectation)*
+  - **Empty:** *(empty copy + next action)*
+  - **Error / Degraded:** *(user-friendly fallback + retry trigger)*
+- **Form Fields & Business Validation Rules:** *(field names, required rules, business bounds)*
+
+## 4. Active Frontend Add-Ons Specification
+- **Locale / i18n:** *(supported locales, default locale, URL strategy, or single-locale)* `[Open]`
+- **SEO & Public Discovery:** *(indexable routes vs `noindex` private routes, structured data needs)* `[Open]`
+- **Rich Content / Offline / Data-Heavy UI:** *(specify only if active for this project)* `[Open]`

@@ -1,3 +1,6 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { join, resolve } from "node:path";
+import yaml from "js-yaml";
 import { describe, expect, it } from "vitest";
 import {
   CapabilitiesConfigSchema,
@@ -270,5 +273,83 @@ describe("ProfileConfigSchema, PresetConfigSchema, and PlaybookManifestSchema", 
     });
     expect(manifest.outDir).toBe("docs/guide");
     expect(manifest.specDir).toBe("docs/spec");
+  });
+});
+
+describe("web discipline registry & bilingual SPEC templates", () => {
+  const repoRoot = resolve(import.meta.dirname, "../..");
+  const webDir = join(repoRoot, "disciplines", "web");
+
+  it("parses disciplines/web/discipline.yaml with binding L1-L4 definitions", () => {
+    const raw = yaml.load(readFileSync(join(webDir, "discipline.yaml"), "utf8"));
+    const parsed = DisciplineConfigSchema.parse(raw);
+
+    expect(parsed.id).toBe("web");
+    expect(parsed.modes.map((m) => m.id)).toEqual(["static", "client-only", "baas", "fullstack"]);
+    expect(parsed.exposures.map((e) => e.id)).toEqual([
+      "controlled-internal",
+      "public-standard",
+      "high-risk-regulated",
+    ]);
+    expect(parsed.levels.L1.spec_files).toEqual(["PROJECT_BRIEF.md"]);
+    expect(parsed.levels.L2.spec_files).toEqual(["PROJECT_SPEC.md"]);
+    expect(parsed.levels.L3.spec_files).toHaveLength(8);
+    expect(parsed.levels.L4.spec_files).toHaveLength(8);
+    expect(parsed.levels.L4.requires_adr_dir).toBe(true);
+  });
+
+  it("parses disciplines/web/capabilities.yaml with all 9 official cherry-picks", () => {
+    const raw = yaml.load(readFileSync(join(webDir, "capabilities.yaml"), "utf8"));
+    const parsed = CapabilitiesConfigSchema.parse(raw);
+
+    expect(parsed.discipline).toBe("web");
+    expect(parsed.guardrail.warning_threshold).toBe(3);
+    expect(parsed.capabilities).toHaveLength(9);
+    expect(parsed.capabilities.map((c) => c.id)).toEqual([
+      "baas-form-persistence",
+      "payment-webhook-integrity",
+      "security-hardening-pack",
+      "observability-pack",
+      "background-jobs-queue",
+      "multi-tenant-isolation",
+      "audit-compliance-pack",
+      "high-availability-db",
+      "multi-app-monorepo",
+    ]);
+  });
+
+  it("maintains full EN/ID parity across all 20 SPEC templates with localized tags", () => {
+    const enDir = join(webDir, "templates", "spec", "en");
+    const idDir = join(webDir, "templates", "spec", "id");
+    const expected = [
+      "BACKEND_SPEC.md.tmpl",
+      "DATABASE_SPEC.md.tmpl",
+      "FEATURE_SPEC.md.tmpl",
+      "FRONTEND_SPEC.md.tmpl",
+      "OBSERVABILITY_SPEC.md.tmpl",
+      "OPS_SPEC.md.tmpl",
+      "PROJECT_BRIEF.md.tmpl",
+      "PROJECT_SPEC.md.tmpl",
+      "PROJECT_SPEC_L2.md.tmpl",
+      "SECURITY_SPEC.md.tmpl",
+    ];
+
+    const enFiles = readdirSync(enDir).sort();
+    const idFiles = readdirSync(idDir).sort();
+    expect(enFiles).toEqual(expected);
+    expect(idFiles).toEqual(expected);
+
+    for (const file of expected) {
+      const enContent = readFileSync(join(enDir, file), "utf8");
+      const idContent = readFileSync(join(idDir, file), "utf8");
+      expect(enContent).toContain("[Decision]");
+      expect(enContent).toContain("[Open]");
+      expect(enContent).toContain("{{OUT_DIR}}");
+      expect(enContent).not.toContain("—");
+      expect(idContent).toContain("[Putusan]");
+      expect(idContent).toContain("[Terbuka]");
+      expect(idContent).toContain("{{OUT_DIR}}");
+      expect(idContent).not.toContain("—");
+    }
   });
 });

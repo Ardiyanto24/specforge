@@ -1,0 +1,263 @@
+id: web
+name:
+  en: Web Development
+  id: Pengembangan Web
+description:
+  en: Full-spectrum web application playbook from L1 static websites to L4 enterprise multi-tenant platforms, paired cleanly between SPEC (what and why) and GUIDE (how).
+  id: Playbook pengembangan aplikasi web menyeluruh dari situs statis L1 hingga platform enterprise multi-tenant L4, dengan pemisahan tegas antara SPEC (apa dan kenapa) dan GUIDE (bagaimana).
+
+modes:
+  - id: static
+    label:
+      en: Static Site (SSG / Export)
+      id: Situs Statis (SSG / Export)
+    description:
+      en: Read-only informational or marketing site deployed to static hosting without a custom backend or database.
+      id: Situs informasi atau pemasaran read-only yang di-deploy ke static hosting tanpa backend atau database sendiri.
+    min_level: L1
+    max_level: L1
+    domains:
+      - frontend
+      - git
+
+  - id: client-only
+    label:
+      en: Client-Only Web App
+      id: Aplikasi Web Client-Only
+    description:
+      en: Browser-side interactive application (utility, calculator, local tool, or external public API consumer) without a custom backend or owned database.
+      id: Aplikasi interaktif sisi browser (utilitas, kalkulator, alat lokal, atau konsumen API publik) tanpa backend atau database sendiri.
+    min_level: L1
+    max_level: L2
+    domains:
+      - frontend
+      - git
+
+  - id: baas
+    label:
+      en: Backend-as-a-Service (BaaS Direct)
+      id: Backend-as-a-Service (BaaS Direct)
+    description:
+      en: Frontend talks directly to managed BaaS (Supabase, Firebase) for database, auth, and storage without maintaining a separate custom backend server.
+      id: Frontend berkomunikasi langsung ke BaaS terkelola (Supabase, Firebase) untuk database, auth, dan storage tanpa mengelola server backend sendiri.
+    min_level: L2
+    max_level: L3
+    domains:
+      - frontend
+      - database
+      - git
+      - ops
+
+  - id: fullstack
+    label:
+      en: Fullstack (Custom Backend + Database)
+      id: Fullstack (Backend Kustom + Database)
+    description:
+      en: Complete web architecture with dedicated frontend, custom backend API, transactional database, and level-appropriate security, observability, and ops discipline.
+      id: Arsitektur web lengkap dengan frontend khusus, API backend kustom, database transaksional, serta disiplin security, observability, dan ops sesuai level.
+    min_level: L2
+    max_level: L4
+
+exposures:
+  - id: controlled-internal
+    label:
+      en: Controlled Internal
+      id: Internal Terbatas
+    description:
+      en: Known, limited user group (internal operations, back-office, or invited partners behind authentication).
+      id: Kelompok pengguna terbatas dan dikenal (operasional internal, back-office, atau mitra terundang di balik autentikasi).
+    min_level: L3
+
+  - id: public-standard
+    label:
+      en: Public Standard
+      id: Publik Standar
+    description:
+      en: Open internet user base with self-registration, anonymous traffic, and continuous bot or abuse exposure from day one.
+      id: Pengguna internet terbuka dengan registrasi mandiri, trafik anonim, serta paparan bot dan abuse sejak hari pertama.
+    min_level: L3
+
+  - id: high-risk-regulated
+    label:
+      en: High-Risk / Regulated
+      id: Berisiko Tinggi / Teregulasi
+    description:
+      en: Fintech, high-value payments, healthcare, government, or multi-tenant B2B platforms subject to strict compliance and audit requirements.
+      id: Fintech, pembayaran bernilai besar, kesehatan, pemerintahan, atau platform B2B multi-tenant dengan tuntutan kepatuhan dan audit ketat.
+    min_level: L3
+
+levels:
+  L1:
+    title:
+      en: Static & Informational Web
+      id: Web Statis & Informasional
+    summary:
+      en: Read-only website publishing content or brand information with no owned user database and no stateful server-side business logic.
+      id: Situs web read-only untuk publikasi konten atau informasi tanpa database pengguna sendiri dan tanpa logika bisnis server-side yang stateful.
+    included:
+      en:
+        - Static pages or SSG (Native HTML/CSS/JS, Astro, Next.js static export, or React+Vite) with file-based or build-time headless CMS content
+        - Responsive mobile-first layout, semantic HTML, basic keyboard/contrast accessibility, SEO metadata, OpenGraph, sitemap, and optimized media
+        - Client-only interactivity (tabs, modals, static search/filter) and third-party contact forms without an owned database
+        - Static hosting deployment (Cloudflare Pages, Vercel, Netlify, GitHub Pages, or static Nginx/Caddy) and minimal solo trunk-main Git rules
+      id:
+        - Halaman statis atau SSG (HTML/CSS/JS murni, Astro, Next.js static export, atau React+Vite) dengan konten berbasis file atau headless CMS build-time
+        - Layout responsif mobile-first, semantic HTML, aksesibilitas keyboard dan kontras dasar, metadata SEO, OpenGraph, sitemap, serta optimasi gambar
+        - Interaktivitas murni client-side (tab, modal, filter/pencarian statis) dan form kontak pihak ketiga tanpa database sendiri
+        - Deploy static hosting (Cloudflare Pages, Vercel, Netlify, GitHub Pages, atau Nginx/Caddy statis) serta aturan Git trunk-main solo minimalis
+    hard_boundaries:
+      en:
+        - No user accounts or login sessions
+        - No owned application database for user or business CRUD
+        - No custom API server or stateful server-side business logic
+        - No user file uploads or stateful shopping cart / real payment transactions
+      id:
+        - Tanpa akun pengguna atau sesi login
+        - Tanpa database aplikasi sendiri untuk CRUD data pengguna atau bisnis
+        - Tanpa custom API server atau logika bisnis backend yang stateful
+        - Tanpa unggah file oleh pengguna, keranjang belanja stateful, atau transaksi pembayaran nyata
+    active_domains:
+      - frontend
+      - git
+    conditional_domains: []
+    spec_files:
+      - PROJECT_BRIEF.md
+    requires_adr_dir: false
+    default_mode: static
+
+  L2:
+    title:
+      en: Interactive Web App & Lite MVP
+      id: Aplikasi Web Interaktif & MVP Ringan
+    summary:
+      en: Dynamic web app with rich state and basic data persistence for idea validation (early MVP), productivity tools, or small internal tools.
+      id: Aplikasi web dinamis dengan state interaktif dan penyimpanan data dasar untuk validasi ide (early MVP), alat produktivitas, atau alat internal skala kecil.
+    included:
+      en:
+        - Interactive SPA or App Router UI with schema-validated forms (RHF + Zod), client/server data fetching, and tables or charts
+        - Lightweight backend via BaaS Direct SDK (Supabase/Firebase) or a simple single-monolith REST code-first API
+        - Single-node SQLite/Turso, BaaS, or single-schema/single-role PostgreSQL with basic auth (1-2 simple roles) and light unit/smoke tests
+        - Single production environment on PaaS (Vercel/Cloudflare) or one VPS with stdout logs, simple daily backups, and basic Git CI
+      id:
+        - UI SPA atau App Router interaktif dengan validasi form skema (RHF + Zod), data fetching client/server, serta tabel atau grafik
+        - Backend ringan via BaaS Direct SDK (Supabase/Firebase) atau satu monolith REST code-first sederhana
+        - SQLite/Turso single-node, BaaS, atau PostgreSQL single-schema/single-role dengan autentikasi dasar (1-2 peran) dan testing ringan
+        - Satu environment produksi di PaaS (Vercel/Cloudflare) atau 1 VPS dengan log stdout, backup harian sederhana, dan CI Git dasar
+    hard_boundaries:
+      en:
+        - No real financial payments or critical webhooks requiring anti-float math, signature verification, and idempotency
+        - No granular RBAC permission matrices or multi-tenant organization isolation
+        - No async background job queues with retries/DLQ or persistent multi-user realtime (WebSocket/SSE at scale)
+        - No separate Security/Observability/Ops SPEC domains or mandatory staging environment (unless cherry-picked)
+      id:
+        - Tanpa transaksi pembayaran finansial nyata atau webhook kritikal yang menuntut anti-float, verifikasi signature, dan idempotency
+        - Tanpa matriks izin RBAC granular atau isolasi multi-tenant antar organisasi
+        - Tanpa background job queue asinkron dengan retry/DLQ atau realtime persisten multi-user berskala
+        - Tanpa domain SPEC Security/Observability/Ops terpisah atau kewajiban staging terpisah (kecuali di-cherry-pick)
+    active_domains:
+      - frontend
+      - git
+    conditional_domains:
+      - backend
+      - database
+      - ops
+    spec_files:
+      - PROJECT_SPEC.md
+    requires_adr_dir: false
+    default_mode: baas
+
+  L3:
+    title:
+      en: Commercial / Production Web App
+      id: Aplikasi Web Komersial / Produksi
+    summary:
+      en: Long-lived commercial product or core operational web system serving paying or public users where downtime, data bugs, or security flaws directly hurt the business.
+      id: Produk web komersial atau sistem operasional utama bagi pengguna publik/berbayar jangka panjang di mana downtime, bug data, atau celah keamanan berdampak langsung ke bisnis.
+    included:
+      en:
+        - Strict UI/domain separation, URL state (searchParams), BFF or same-origin reverse proxy, and complete loading/empty/error/degraded states
+        - Modular Monolith or Clean/3-Layer backend, contract-first OpenAPI/GraphQL/tRPC, RFC 9457 errors, cursor/offset pagination, job queues, and presigned URL uploads
+        - Production PostgreSQL/SQL with mandatory versioned migrations, ACID anti-float money rules, query/index discipline, Redis caching, and tested backups/PITR
+        - Dedicated Security and Observability domains (RBAC, anti-abuse, structured JSON logs with correlation IDs, active error tracking, multi-env dev/staging/prod, standard integration tests)
+      id:
+        - Pemisahan ketat UI vs domain/API client, URL state (searchParams), BFF atau reverse proxy same-origin, dan state loading/empty/error/degraded lengkap
+        - Backend Modular Monolith atau 3-Layer/Clean Architecture, REST contract-first/GraphQL/tRPC, format error RFC 9457, pagination, job queue, dan unggah Presigned URL
+        - PostgreSQL/SQL produksi dengan migrasi versioned wajib, transaksi ACID anti-float untuk uang, disiplin query/index, cache Redis, serta backup/PITR teruji
+        - Domain Security dan Observability penuh (RBAC, anti-abuse, log JSON terstruktur dengan correlation ID, error tracking aktif, multi-env dev/staging/prod, integration test standar)
+    hard_boundaries:
+      en:
+        - No hard multi-tenant isolation (RLS / multi-schema + multi-role svc_* / tenant ABAC)
+        - No immutable regulatory audit ledger, column-level encryption, or enterprise per-tenant SSO (SAML/OIDC)
+        - No distributed microservices, micro-frontends (MFE), or multi-app monorepos across independent teams
+        - No high-scale DB replication (primary-replica/multi-primary), dedicated connection pooler, full OpenTelemetry distributed tracing, or multi-role CODEOWNERS governance
+      id:
+        - Tanpa isolasi multi-tenant keras (RLS / multi-schema + multi-role svc_* / ABAC tenant)
+        - Tanpa immutable audit ledger teregulasi, enkripsi tingkat kolom, atau SSO enterprise per tenant (SAML/OIDC)
+        - Tanpa topologi terdistribusi microservices, micro-frontend (MFE), atau monorepo multi-app lintas tim
+        - Tanpa replikasi DB skala tinggi (primary-replica/multi-primary), connection pooler khusus, tracing OpenTelemetry terdistribusi penuh, atau tata kelola multi-role CODEOWNERS
+    active_domains:
+      - frontend
+      - database
+      - security
+      - observability
+      - git
+      - ops
+    conditional_domains:
+      - backend
+    spec_files:
+      - PROJECT_SPEC.md
+      - FEATURE_SPEC.md
+      - FRONTEND_SPEC.md
+      - BACKEND_SPEC.md
+      - DATABASE_SPEC.md
+      - SECURITY_SPEC.md
+      - OBSERVABILITY_SPEC.md
+      - OPS_SPEC.md
+    requires_adr_dir: false
+    default_mode: fullstack
+    default_exposure: public-standard
+
+  L4:
+    title:
+      en: High-Scale / Enterprise / Regulated Platform
+      id: Platform Skala Tinggi / Enterprise / Teregulasi
+    summary:
+      en: Large-scale, multi-organization, multi-team, or regulated platform (fintech, healthcare, B2B enterprise) requiring hard isolation, full auditability, high availability, and independent releases.
+      id: Platform web berskala besar, multi-organisasi, multi-tim, atau teregulasi (fintech, kesehatan, B2B enterprise) yang menuntut isolasi keras, auditabilitas penuh, keandalan tinggi, dan rilis independen.
+    included:
+      en:
+        - Distributed or multi-app topology (multi-app monorepo, micro-frontends, strict modular monolith, or microservices with API gateway and URL versioning)
+        - Hard multi-tenant isolation (RLS or multi-schema + multi-role), immutable audit ledger, column encryption, connection pooler, read/write split or multi-primary, and zero-downtime expand/contract migrations
+        - Enterprise per-tenant SSO (SAML/OIDC), tenant-isolated ABAC, external Secret Manager with rotation, strict concurrency/isolation/load tests, full OpenTelemetry + SLO burn-rate alerting
+        - Multi-role CODEOWNERS governance, scoped versioning, formal deprecation policy, and mandatory Architecture Decision Records (docs/adr/)
+      id:
+        - Topologi terdistribusi atau multi-app (monorepo multi-app, micro-frontend, modular monolith ketat, atau microservices dengan API gateway dan versioning URL)
+        - Isolasi multi-tenant keras (RLS atau multi-schema + multi-role), immutable audit ledger, enkripsi kolom, connection pooler, read/write split atau multi-primary, serta migrasi zero-downtime expand/contract
+        - SSO enterprise per tenant (SAML/OIDC), ABAC terisolasi tenant, Secret Manager eksternal dengan rotasi, uji konkurensi/isolasi/beban ketat, OpenTelemetry penuh + alerting SLO burn-rate
+        - Tata kelola multi-role CODEOWNERS, versioning scoped, kebijakan deprecation formal, serta kewajiban Architecture Decision Records (docs/adr/)
+    hard_boundaries:
+      en:
+        - All major architectural shifts, tenant isolation changes, and regulated data boundary changes require an ADR in docs/adr/ before implementation
+      id:
+        - Setiap perubahan arsitektur besar, batas isolasi tenant, atau perubahan batas data teregulasi wajib dicatat dalam ADR di docs/adr/ sebelum implementasi
+    active_domains:
+      - frontend
+      - backend
+      - database
+      - security
+      - observability
+      - git
+      - ops
+    conditional_domains: []
+    spec_files:
+      - PROJECT_SPEC.md
+      - FEATURE_SPEC.md
+      - FRONTEND_SPEC.md
+      - BACKEND_SPEC.md
+      - DATABASE_SPEC.md
+      - SECURITY_SPEC.md
+      - OBSERVABILITY_SPEC.md
+      - OPS_SPEC.md
+    requires_adr_dir: true
+    default_mode: fullstack
+    default_exposure: high-risk-regulated

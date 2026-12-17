@@ -1,0 +1,31 @@
+# DATABASE_SPEC - {{PROJECT_NAME}}
+
+> **Batas Dokumen (Anti-Duplikasi):** Dokumen ini menetapkan **entitas data domain, relasi, constraint bisnis, pola query berat, target replikasi/backup, dan retensi data** (**APA & KENAPA**). **Jangan** mengulang disiplin penulisan SQL, perintah migrasi, atau checklist anti-N+1 dari `{{OUT_DIR}}/DATABASE_GUIDE.md`.
+>
+> Status tiap keputusan: `[Putusan]` | `[Usulan]` | `[Terbuka]`
+
+---
+
+## 1. Ringkasan Arsitektur Database
+- **Engine, Lapisan Akses Data & Tool Migrasi:** *(mis. PostgreSQL VPS, sqlc, goose)* `[Terbuka]`
+- **Isolasi, Skema, Tenancy & Kebijakan Hapus:** *(mis. single-role, single-schema, single-tenant, soft-delete)* `[Terbuka]`
+- **Lapisan Caching:** *(mis. none / Redis / Valkey)* `[Terbuka]`
+- **Topologi Replikasi:** *(mis. single-node / primary-replica / multi-primary)* `[Terbuka]`
+- **Strategi Backup & Disaster Recovery:** *(mis. scheduled-logical-dump / pitr-wal-archiving / managed-cross-region-dr)* `[Terbuka]`
+
+## 2. Entitas Domain, Relasi & Constraint Bisnis
+*(Sertakan diagram ERD atau daftar tabel yang menerjemahkan `FEATURE_SPEC.md`.)*
+
+| Tabel / Koleksi | Tujuan & Modul Pemilik | Primary Key & Unique Constraint | Foreign Key / Relasi | Invarian Bisnis (Uang, Status, Tenancy) | Status |
+|---|---|---|---|---|---|
+| *(mis. `orders`)* | `orders` | `id (UUID v7)`, unik `(order_number)` | `user_id -> users.id` | `total_minor_units BIGINT >= 0`, status enum valid | `[Terbuka]` |
+
+## 3. Pola Query Berat, Indeks & Penyimpanan Khusus
+| Pola Query / Akses | Frekuensi / Target Latensi | Strategi Indeks / Partisi / `pgvector` | Aman di Read Replica? | Status |
+|---|---|---|---|---|
+| *(mis. Daftar order per user urut created_at)* | Jalur panas `< 50ms` | Composite `(user_id, created_at DESC, id DESC)` | Ya (setelah jendela RYOW) | `[Terbuka]` |
+
+## 4. Retensi, Pengarsipan & Target Pemulihan (RPO / RTO)
+- **Jadwal Retensi & Penghapusan Data:** *(masa simpan data aktif, baris soft-delete, dan log audit)* `[Terbuka]`
+- **Target RPO (Maksimal Data Hilang yang Ditoleransi):** *(mis. <= 5 menit via pengarsipan WAL berkelanjutan)* `[Terbuka]`
+- **Target RTO (Maksimal Waktu Pemulihan):** *(mis. <= 30 menit terverifikasi lewat uji restore berkala)* `[Terbuka]`

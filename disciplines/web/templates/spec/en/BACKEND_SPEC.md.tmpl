@@ -1,0 +1,36 @@
+# BACKEND_SPEC - {{PROJECT_NAME}}
+
+> **Document Boundary (Anti-Duplication):** This document defines **backend module boundaries, API contracts, background jobs, webhooks, and external integrations** (**WHAT & WHY**). Do **not** repeat framework middleware order, error schema boilerplate, or testing rules from `{{OUT_DIR}}/BACKEND_GUIDE.md`.
+>
+> Decision status tags: `[Decision]` | `[Proposal]` | `[Open]`
+
+---
+
+## 1. Backend & Bridges Stack Summary
+- **Language, Framework & Topology:** *(e.g. Go Echo, modular-monolith, three-layer)* `[Open]`
+- **Network Access & Protocol:** *(e.g. BFF / Reverse Proxy, REST Contract-First OpenAPI)* `[Open]`
+- **Auth Transport & Conventions:** *(e.g. DB Session HttpOnly Cookie, snake_case JSON, URL versioning)* `[Open]`
+- **Realtime & Background Jobs:** *(e.g. none / SSE / DB-backed queue)* `[Open]`
+
+## 2. Feature-to-Backend Module Mapping
+| Module / Bounded Context | Linked Feature(s) | Owned Responsibilities | Owned Entities / Events | Status |
+|---|---|---|---|---|
+| *(e.g. `orders`)* | `F-01`, `F-02` | *(order lifecycle & checkout orchestration)* | *(orders, order_items)* | `[Open]` |
+
+## 3. API Contract Inventory
+*(Link to `openapi.yaml` / `.graphql` / `.proto` contract file when contract-first is active.)*
+
+| Method & Path | Feature ID | Auth / Role | Idempotency-Key Required | Pagination / Rate Tier | Summary & Error Codes | Status |
+|---|---|---|---|---|---|---|
+| `POST /api/v1/orders` | `F-01` | `customer` | Yes | Standard write | Creates order; `order.out_of_stock` | `[Open]` |
+
+## 4. Background Jobs, Scheduled Cron & Webhooks
+### Background Jobs & Cron
+| Job / Cron Name | Trigger / Schedule | Idempotency Strategy | Retry & DLQ Policy | Status |
+|---|---|---|---|---|
+| *(e.g. `send-order-receipt`)* | Async event | Dedupe by `order_id` | Exponential backoff, max 5 | `[Open]` |
+
+### Inbound Webhooks & Outbound External APIs
+| External System | Direction | Endpoint / Event | Verification & Timeout / Fallback Policy | Status |
+|---|---|---|---|---|
+| *(e.g. Payment Gateway)* | Inbound Webhook | `POST /webhooks/payment` | HMAC signature + replay window + ledger idempotency | `[Open]` |

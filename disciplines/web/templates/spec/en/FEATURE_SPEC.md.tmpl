@@ -1,0 +1,42 @@
+# FEATURE_SPEC - {{PROJECT_NAME}}
+
+> **Document Boundary (Anti-Duplication):** This document is the single source of truth for **product features, user flows, business rules, state transitions, and acceptance criteria** (**WHAT & WHY**). Domain specs (`FRONTEND_SPEC.md`, `BACKEND_SPEC.md`, `DATABASE_SPEC.md`) translate these features into screens, endpoints, and tables. Do **not** repeat implementation rules from `{{OUT_DIR}}/*_GUIDE.md`.
+>
+> Decision status tags: `[Decision]` | `[Proposal]` | `[Open]`
+
+---
+
+## 1. Feature Inventory & Priorities
+| Feature ID | Name | Priority (`P0`/`P1`/`P2`) | Primary Actor(s) | Summary | Status |
+|---|---|---|---|---|---|
+| `F-01` | *(feature name)* | `P0` | *(actors)* | *(1-line outcome)* | `[Open]` |
+| `F-02` | *(feature name)* | `P1` | *(actors)* | *(1-line outcome)* | `[Open]` |
+
+## 2. Detailed Feature Flows & Edge Cases
+### `F-01`: *(Feature Name)* `[Open]`
+- **Goal & Business Value:** *(why this feature exists)*
+- **Happy Path User Flow:**
+  1. *(step 1)*
+  2. *(step 2)*
+- **Edge Cases & Failure Behavior:**
+  - *(e.g. duplicate submission, expired token, insufficient balance, concurrent edit)*
+- **Acceptance Criteria:**
+  - [ ] *(verifiable criterion 1)*
+  - [ ] *(verifiable criterion 2)*
+
+## 3. Business Rules & Formulas
+| Rule ID | Domain / Feature | Exact Business Rule or Formula | Rounding / Boundary Policy | Status |
+|---|---|---|---|---|
+| `BR-01` | *(e.g. Pricing / Tax)* | *(exact formula)* | *(e.g. integer minor units, half-up)* | `[Open]` |
+
+## 4. State Machines & Lifecycle Transitions
+*(Document critical lifecycles such as order, payment, subscription, or approval states.)*
+
+| Entity | Allowed Transition (`From -> To`) | Trigger / Actor | Guard Condition | Side Effects | Status |
+|---|---|---|---|---|---|
+| *(e.g. `Order`)* | `pending -> paid` | Payment webhook | Verified signature + exact amount | Emit receipt, reserve stock | `[Open]` |
+
+## 5. External Integrations Map
+| Provider / System | Purpose | Direction (Outbound / Webhook / Sync) | Failure Impact & Fallback | Status |
+|---|---|---|---|---|
+| *(e.g. Stripe / Midtrans)* | Payments | Outbound + Webhook | Retry + reconciliation job | `[Open]` |

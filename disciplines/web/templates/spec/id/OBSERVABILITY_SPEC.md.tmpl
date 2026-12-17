@@ -1,0 +1,33 @@
+# OBSERVABILITY_SPEC - {{PROJECT_NAME}}
+
+> **Batas Dokumen (Anti-Duplikasi):** Dokumen ini menetapkan **target SLA/SLO, matriks sinyal yang dipantau, ambang alert, kanal eskalasi, dan runbook insiden** (**APA & KENAPA**). **Jangan** mengulang aturan library logging JSON, setup SDK OpenTelemetry, atau kode penyaringan PII dari `{{OUT_DIR}}/OBSERVABILITY_GUIDE.md`.
+>
+> Status tiap keputusan: `[Putusan]` | `[Usulan]` | `[Terbuka]`
+
+---
+
+## 1. Ringkasan Stack Telemetry & Retensi
+- **Stack Telemetry:** *(mis. `logs-and-error-tracking` / `metrics-and-dashboards` / `full-otel-distributed`)* `[Terbuka]`
+- **Uptime & Synthetic Probe:** *(mis. `basic-health-ping` / `multi-step-synthetic`)* `[Terbuka]`
+- **Tier Alerting & Eskalasi:** *(mis. `basic-webhook-alert` / `tiered-severity-runbook` / `slo-burn-rate-oncall`)* `[Terbuka]`
+- **Pemisahan Retensi Log:** *(masa simpan log aplikasi vs masa simpan log audit keamanan)* `[Terbuka]`
+
+## 2. Target Service Level Objectives (SLA / SLO)
+| Alur Pengguna Kritis / Layanan | Target Ketersediaan | Target Latensi (p95 / p99) | Kebijakan Error Budget | Status |
+|---|---|---|---|---|
+| Katalog publik & API checkout | `99.9%` bulanan | `p95 < 300ms` | Tahan rilis fitur bila burn > 50% | `[Terbuka]` |
+
+## 3. Matriks Sinyal Terpantau & Ambang Alert
+| Kategori (`App` / `Security` / `Business` / `RUM` / `Infra`) | Sinyal / Metrik | Ambang `Warning` | Ambang `Critical` | Pemilik & Tindakan | Status |
+|---|---|---|---|---|---|
+| `App` | Rasio error HTTP 5xx | `> 1%` selama 5m | `> 5%` selama 2m | On-call backend; periksa rilis terakhir | `[Terbuka]` |
+| `Security` | Lonjakan gagal auth / 401-403 | `> 3x` baseline | Pola credential stuffing | Aktifkan blokir WAF / rate-limit | `[Terbuka]` |
+| `Business` | Kegagalan webhook pembayaran | `> 0` retry gagal | Settlement macet > 15m | Jalankan rekonsiliasi pembayaran | `[Terbuka]` |
+| `Infra` | Kegagalan backup DB / arsip WAL | Peringatan lag | Backup terlewat atau error WAL | Investigasi Ops/DB segera | `[Terbuka]` |
+
+## 4. Kanal Alert, Eskalasi & Runbook Insiden Singkat
+- **Kanal Warning:** *(mis. Slack/Discord `#ops-alerts`)* `[Terbuka]`
+- **Kanal Critical / Paging & SLA Eskalasi:** *(mis. PagerDuty / Opsgenie / Telegram Critical, respons <= 15m)* `[Terbuka]`
+- **Runbook Insiden Utama:**
+  - **Lonjakan 5xx Pasca Deploy:** *(cek health/readyz -> rollback rilis -> kumpulkan correlation ID)* `[Terbuka]`
+  - **Alert Backup DB / Disk Penuh:** *(cek log job WAL/dump -> bebaskan disk atau failover -> uji restore)* `[Terbuka]`

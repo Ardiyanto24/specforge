@@ -1,0 +1,45 @@
+# OPS_SPEC - {{PROJECT_NAME}}
+
+> **Document Boundary (Anti-Duplication):** This document defines **infrastructure placement, environments, domains, sizing, deployment/rollback workflow, secret names (never values), and backup schedules** (**WHAT & WHY**). Do **not** repeat Dockerfile hardening, container non-root syntax, or reverse proxy config templates from `{{OUT_DIR}}/OPS_GUIDE.md`.
+>
+> Decision status tags: `[Decision]` | `[Proposal]` | `[Open]`
+
+---
+
+## 1. Infrastructure Placement Map
+*(Document where every runtime component lives, whether public or private network, and how traffic enters.)*
+
+| Component | Hosting / Node Placement | Network Exposure (Public / Private) | Scaling / Redundancy Model | Status |
+|---|---|---|---|---|
+| Frontend / BFF | *(e.g. Vercel / VPS App Node)* | Public (`443` via Proxy/CDN) | *(auto-scale or N replicas)* | `[Open]` |
+| Backend API | *(e.g. VPS App Node x2 behind LB)* | Private (only via BFF / Proxy / LB) | *(stateless, `/readyz` checked)* | `[Open]` |
+| Database (Primary / Replica) | *(e.g. Dedicated DB VPS / Managed PG)* | Strictly Private (no public port) | *(single-node or primary-replica)* | `[Open]` |
+| Cache / Queue (Redis/Valkey) | *(e.g. Private DB/Infra Node)* | Strictly Private | *(persistence/eviction policy)* | `[Open]` |
+| Object Storage & CDN | *(e.g. Cloudflare R2 / S3 + CDN)* | Public read (public assets) / Private signed | Managed HA | `[Open]` |
+
+## 2. Environments, Domains & Network Inventory
+| Environment | Primary Domain(s) | Purpose | Deploy Trigger | Status |
+|---|---|---|---|---|
+| `dev` | `localhost` | Local development | Local | `[Open]` |
+| `staging` | *(e.g. `staging.example.com`)* | Pre-release QA & migration dry-run | Merge to `staging` / `main` | `[Open]` |
+| `prod` | *(e.g. `app.example.com`)* | Live customer traffic | Tagged release / approved promotion | `[Open]` |
+
+## 3. Sizing, Scaling & Capacity Guardrails
+- **Initial Compute & Memory Sizing:** *(CPU/RAM/disk per node)* `[Open]`
+- **Scale-Up / Scale-Out Triggers:** *(CPU, memory, DB connections, queue lag thresholds)* `[Open]`
+
+## 4. CI/CD, Migration & Rollback Flow
+- **Deployment Strategy:** *(e.g. `rolling-standard` / `zero-downtime-blue-green` / `canary-feature-flags`)* `[Open]`
+- **Migration Execution Order:** *(when schema migrations run relative to app rollout)* `[Open]`
+- **Rollback Procedure & Target Time:** *(how to revert application image/release safely without data corruption)* `[Open]`
+
+## 5. Secrets Inventory (Names Only - Never Real Values)
+| Secret Name | Service(s) | Storage Mechanism (`env-vps` / `platform-managed` / `secret-manager`) | Rotation Policy | Status |
+|---|---|---|---|---|
+| `DATABASE_URL` | Backend, Migrator | *(storage)* | *(e.g. 90 days or on compromise)* | `[Open]` |
+| `SESSION_SECRET` | Backend / BFF | *(storage)* | *(rotation cadence)* | `[Open]` |
+
+## 6. Backup Execution, Restore Drills & RPO / RTO
+- **Backup Schedule & Off-Site Target:** *(e.g. daily base backup + continuous WAL archiving to separate region bucket)* `[Open]`
+- **Restore Drill Cadence:** *(e.g. monthly automated restore test to ephemeral staging DB)* `[Open]`
+- **Confirmed RPO / RTO Targets:** *(must stay synchronized with `DATABASE_SPEC.md`)* `[Open]`

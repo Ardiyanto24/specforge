@@ -1,0 +1,38 @@
+# PROJECT_SPEC - {{PROJECT_NAME}}
+
+> **Document Boundary (Anti-Duplication):** This document defines **project goals, scope, stack rationale, and red lines** (**WHAT & WHY**). Do **not** copy coding rules, security implementation details, Git workflow, or Docker hygiene here; all AI execution rules live in `{{OUT_DIR}}/*_GUIDE.md`.
+>
+> Decision status tags: `[Decision]` | `[Proposal]` | `[Open]`
+
+---
+
+## 1. Business Purpose, Actors & Scope
+- **Core Problem & Business Objective:** *(what business outcome this product delivers)* `[Open]`
+- **Primary Actors & User Personas:** *(list user types, operators, and external integrators)* `[Open]`
+- **Release Scope (In Scope):** *(capabilities committed for this release)* `[Open]`
+- **Explicitly Out of Scope:** *(features intentionally excluded to prevent scope creep)* `[Open]`
+
+## 2. Playbook Profile & Stack Summary
+- **Discipline & Base Level:** Web Development (`{{LEVEL}}`) `[Decision]`
+- **Active Mode & Exposure Profile:** *(e.g. `fullstack`, `public-standard`)* `[Open]`
+- **Active Cherry-Picks (if any):** *(none or list with rationale)* `[Open]`
+
+| Domain | Selected Stack / Architecture Decision | Business or Technical Rationale (Why) | Status |
+|---|---|---|---|
+| Frontend | *(summary)* | *(why chosen)* | `[Open]` |
+| Backend | *(summary or N/A if pure BaaS)* | *(why chosen)* | `[Open]` |
+| Bridges (`FE <-> BE`) | *(access, protocol, auth, conventions)* | *(why chosen)* | `[Open]` |
+| Database | *(engine, access, replication, backup/DR)* | *(why chosen)* | `[Open]` |
+| Security | *(exposure, authz, PII, anti-abuse, audit)* | *(why chosen)* | `[Open]` |
+| Observability | *(telemetry, signals, probes, alerting)* | *(why chosen)* | `[Open]` |
+| Ops & Infrastructure | *(topology, proxy, secrets, deploy, CDN)* | *(why chosen)* | `[Open]` |
+| Git & Release *(rules in `{{OUT_DIR}}/GIT_GUIDE.md`)* | *(branching, team scale, release flow)* | *(why chosen)* | `[Open]` |
+
+## 3. Business Red Lines & Non-Negotiable Invariants
+- *(e.g. Zero financial rounding drift or duplicate charges)* `[Open]`
+- *(e.g. Strict tenant/user data isolation across all reads and writes)* `[Open]`
+- *(e.g. Mandatory recovery objectives and auditability for regulated actions)* `[Open]`
+
+## 4. Paired Specification Index
+- [FEATURE_SPEC.md](./FEATURE_SPEC.md) (Product features, user flows, business rules, and acceptance criteria)
+{{SPEC_INDEX_LINKS}}

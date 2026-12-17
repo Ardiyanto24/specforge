@@ -1,0 +1,31 @@
+# DATABASE_SPEC - {{PROJECT_NAME}}
+
+> **Document Boundary (Anti-Duplication):** This document defines **domain data entities, relationships, business constraints, heavy query patterns, replication/backup targets, and retention rules** (**WHAT & WHY**). Do **not** repeat SQL coding discipline, migration command hygiene, or anti-N+1 checklists from `{{OUT_DIR}}/DATABASE_GUIDE.md`.
+>
+> Decision status tags: `[Decision]` | `[Proposal]` | `[Open]`
+
+---
+
+## 1. Database Architecture Summary
+- **Engine, Data Access & Migration Tool:** *(e.g. PostgreSQL VPS, sqlc, goose)* `[Open]`
+- **Isolation, Schema, Tenancy & Deletion Policy:** *(e.g. single-role, single-schema, single-tenant, soft-delete)* `[Open]`
+- **Caching Layer:** *(e.g. none / Redis / Valkey)* `[Open]`
+- **Replication Topology:** *(e.g. single-node / primary-replica / multi-primary)* `[Open]`
+- **Backup & Disaster Recovery Strategy:** *(e.g. scheduled-logical-dump / pitr-wal-archiving / managed-cross-region-dr)* `[Open]`
+
+## 2. Domain Entities, Relationships & Business Constraints
+*(Include an entity relationship diagram or clear table inventory translating `FEATURE_SPEC.md`.)*
+
+| Table / Collection | Purpose & Owner Module | Primary Key & Unique Constraints | Foreign Keys / Relations | Business Invariants (Money, Status, Tenancy) | Status |
+|---|---|---|---|---|---|
+| *(e.g. `orders`)* | `orders` | `id (UUID v7)`, unique `(order_number)` | `user_id -> users.id` | `total_minor_units BIGINT >= 0`, valid status enum | `[Open]` |
+
+## 3. Heavy Query Patterns, Indexes & Special Storage
+| Query / Access Pattern | Frequency / Latency Target | Required Index / Partitioning / `pgvector` Strategy | Read Replica Safe? | Status |
+|---|---|---|---|---|
+| *(e.g. List orders by user ordered by created_at)* | Hot path `< 50ms` | Composite `(user_id, created_at DESC, id DESC)` | Yes (after RYOW window) | `[Open]` |
+
+## 4. Retention, Archival & Recovery Objectives (RPO / RTO)
+- **Data Retention & Deletion Schedule:** *(how long active records, soft-deleted rows, and audit logs are retained)* `[Open]`
+- **Target RPO (Max Acceptable Data Loss):** *(e.g. <= 5 minutes via continuous WAL archiving)* `[Open]`
+- **Target RTO (Max Acceptable Restore Time):** *(e.g. <= 30 minutes verified by quarterly restore drill)* `[Open]`

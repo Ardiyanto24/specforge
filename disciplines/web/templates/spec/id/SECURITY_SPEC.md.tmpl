@@ -1,0 +1,34 @@
+# SECURITY_SPEC - {{PROJECT_NAME}}
+
+> **Batas Dokumen (Anti-Duplikasi):** Dokumen ini menetapkan **profil paparan ancaman, matriks otorisasi, klasifikasi PII, aset kritis, target anti-abuse, dan kebijakan audit trail** (**APA & KENAPA**). **Jangan** mengulang mekanik coding OWASP, sintaks header CSP, atau setup scanner CI dari `{{OUT_DIR}}/SECURITY_GUIDE.md`.
+>
+> Status tiap keputusan: `[Putusan]` | `[Usulan]` | `[Terbuka]`
+
+---
+
+## 1. Profil Paparan & Postur Keamanan
+- **Profil Paparan Pengguna:** *(mis. `controlled-internal` / `public-standard` / `high-risk-regulated`)* `[Terbuka]`
+- **Lingkup Kepatuhan & Regulasi:** *(mis. UU PDP, GDPR, pembatasan lingkup PCI-DSS, atau kebijakan internal)* `[Terbuka]`
+- **Skenario Ancaman Utama Produk Ini:** *(mis. pengambilalihan akun, credential stuffing, IDOR antar tenant, pemalsuan webhook pembayaran)* `[Terbuka]`
+
+## 2. Matriks Otorisasi (RBAC / ABAC & Anti-IDOR)
+| Peran / Principal | Resource / Aksi | Lingkup Akses (Milik Sendiri / Tenant / Global) | Aturan Kepemilikan / Anti-IDOR | Status |
+|---|---|---|---|---|
+| `customer` | Baca/ubah order | Hanya data milik sendiri | Server memvalidasi `order.user_id === session.userId` | `[Terbuka]` |
+| `admin` | Kelola katalog / refund | Global atau organisasi terlingkup | Cek izin eksplisit + catat log audit | `[Terbuka]` |
+
+## 3. Klasifikasi Data Sensitif & PII
+| Entitas / Field | Klasifikasi (`Public` / `Internal` / `PII` / `Secret`) | Perlakuan Penyimpanan (Standar / Enkripsi / Hash) | Aturan Redaksi di Log / UI | Kebijakan Retensi / Penghapusan | Status |
+|---|---|---|---|---|---|
+| `users.email` | `PII` | Enkripsi at-rest standar | Samarkan di log (`a***@domain`) | Hapus/anonimkan saat akun dihapus | `[Terbuka]` |
+| `users.national_id` | `PII` (Teregulasi) | Enkripsi tingkat kolom | Dilarang masuk log; tampilkan 4 digit akhir saja di UI | Sesuai masa retensi regulasi | `[Terbuka]` |
+
+## 4. Aset Kritis, Anti-Abuse & Kontrol Autentikasi
+- **Tier Rate-Limit & Alur Terproteksi:** *(login, OTP/reset kata sandi, registrasi, checkout, pencarian publik)* `[Terbuka]`
+- **Pemicu Bot / WAF / Captcha:** *(alur publik mana yang wajib proteksi bot)* `[Terbuka]`
+- **Kebijakan MFA / Akses Berhak Istimewa:** *(peran mana yang wajib MFA atau SSO)* `[Terbuka]`
+- **Batas Kepercayaan Webhook & Unggah File:** *(tipe MIME diizinkan, batas ukuran file, sumber signature webhook)* `[Terbuka]`
+
+## 5. Kebijakan Audit Trail Keamanan
+- **Event yang Wajib Masuk Audit Log Terstruktur / Immutable:** *(login gagal, perubahan peran, eskalasi hak akses, refund, ekspor PII, override webhook)* `[Terbuka]`
+- **Masa Retensi & Pembatasan Akses Audit:** *(mis. minimal 365 hari, append-only, hanya bisa dibaca peran security/admin)* `[Terbuka]`

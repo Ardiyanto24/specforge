@@ -1,0 +1,38 @@
+# PROJECT_SPEC - {{PROJECT_NAME}}
+
+> **Batas Dokumen (Anti-Duplikasi):** Dokumen ini memuat **tujuan proyek, ruang lingkup, alasan pemilihan stack, dan garis merah bisnis** (**APA & KENAPA**). **Jangan** menulis ulang aturan coding, detail teknis keamanan, alur Git, atau Docker hygiene di sini; seluruh aturan eksekusi AI berada di `{{OUT_DIR}}/*_GUIDE.md`.
+>
+> Status tiap keputusan: `[Putusan]` | `[Usulan]` | `[Terbuka]`
+
+---
+
+## 1. Tujuan Bisnis, Aktor & Ruang Lingkup
+- **Masalah Utama & Tujuan Bisnis:** *(dampak bisnis yang ingin dicapai produk ini)* `[Terbuka]`
+- **Aktor Utama & Persona Pengguna:** *(daftar tipe pengguna, operator internal, dan integrator eksternal)* `[Terbuka]`
+- **Ruang Lingkup Rilis (Masuk Lingkup):** *(kapabilitas yang dikomitmenkan untuk rilis ini)* `[Terbuka]`
+- **Eksplisit Di Luar Ruang Lingkup:** *(fitur yang sengaja tidak dikerjakan untuk mencegah scope creep)* `[Terbuka]`
+
+## 2. Profil Playbook & Ringkasan Stack
+- **Disiplin & Base Level:** Pengembangan Web (`{{LEVEL}}`) `[Putusan]`
+- **Mode Aktif & Profil Paparan:** *(mis. `fullstack`, `public-standard`)* `[Terbuka]`
+- **Cherry-Pick Aktif (jika ada):** *(tidak ada atau daftar beserta alasannya)* `[Terbuka]`
+
+| Domain | Keputusan Arsitektur / Stack Terpilih | Alasan Bisnis atau Teknis (Kenapa) | Status |
+|---|---|---|---|
+| Frontend | *(ringkasan)* | *(alasan dipilih)* | `[Terbuka]` |
+| Backend | *(ringkasan atau N/A jika murni BaaS)* | *(alasan dipilih)* | `[Terbuka]` |
+| Bridges (`FE <-> BE`) | *(akses, protokol, auth, konvensi)* | *(alasan dipilih)* | `[Terbuka]` |
+| Database | *(engine, akses data, replikasi, backup/DR)* | *(alasan dipilih)* | `[Terbuka]` |
+| Security | *(exposure, otorisasi, PII, anti-abuse, audit)* | *(alasan dipilih)* | `[Terbuka]` |
+| Observability | *(telemetry, sinyal, probe, alerting)* | *(alasan dipilih)* | `[Terbuka]` |
+| Ops & Infrastruktur | *(topologi, proxy, secret, deploy, CDN)* | *(alasan dipilih)* | `[Terbuka]` |
+| Git & Rilis *(aturan di `{{OUT_DIR}}/GIT_GUIDE.md`)* | *(branching, skala tim, alur rilis)* | *(alasan dipilih)* | `[Terbuka]` |
+
+## 3. Garis Merah Bisnis (Red Lines) & Invarian Wajib
+- *(mis. Toleransi nol untuk selisih pembulatan finansial atau tagihan ganda)* `[Terbuka]`
+- *(mis. Isolasi ketat data antar tenant/pengguna pada seluruh operasi baca dan tulis)* `[Terbuka]`
+- *(mis. Target pemulihan data dan jejak audit wajib untuk aksi teregulasi)* `[Terbuka]`
+
+## 4. Indeks Dokumen SPEC Berpasangan
+- [FEATURE_SPEC.md](./FEATURE_SPEC.md) (Fitur produk, alur pengguna, aturan bisnis, dan kriteria penerimaan)
+{{SPEC_INDEX_LINKS}}

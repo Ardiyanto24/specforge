@@ -1,0 +1,33 @@
+# OBSERVABILITY_SPEC - {{PROJECT_NAME}}
+
+> **Document Boundary (Anti-Duplication):** This document defines **SLA/SLO targets, monitored signals, alert thresholds, escalation channels, and incident runbooks** (**WHAT & WHY**). Do **not** repeat JSON logging library rules, OpenTelemetry SDK setup, or PII scrubbing code from `{{OUT_DIR}}/OBSERVABILITY_GUIDE.md`.
+>
+> Decision status tags: `[Decision]` | `[Proposal]` | `[Open]`
+
+---
+
+## 1. Telemetry Stack & Retention Summary
+- **Telemetry Stack:** *(e.g. `logs-and-error-tracking` / `metrics-and-dashboards` / `full-otel-distributed`)* `[Open]`
+- **Uptime & Synthetic Probes:** *(e.g. `basic-health-ping` / `multi-step-synthetic`)* `[Open]`
+- **Alerting & Escalation Tier:** *(e.g. `basic-webhook-alert` / `tiered-severity-runbook` / `slo-burn-rate-oncall`)* `[Open]`
+- **Log Retention Split:** *(application logs retention vs security audit logs retention)* `[Open]`
+
+## 2. Service Level Objectives (SLA / SLO Targets)
+| Critical User Journey / Service | Availability Target | Latency Target (p95 / p99) | Error Budget Policy | Status |
+|---|---|---|---|---|
+| Public browsing & checkout API | `99.9%` monthly | `p95 < 300ms` | Freeze feature releases if burn > 50% | `[Open]` |
+
+## 3. Monitored Signals & Alert Threshold Matrix
+| Category (`App` / `Security` / `Business` / `RUM` / `Infra`) | Signal / Metric | `Warning` Threshold | `Critical` Threshold | Owner & Action | Status |
+|---|---|---|---|---|---|
+| `App` | HTTP 5xx error rate | `> 1%` for 5m | `> 5%` for 2m | Backend on-call; inspect recent deploy | `[Open]` |
+| `Security` | Failed auth / 401-403 spike | `> 3x` baseline | Credential stuffing pattern | Enable WAF / rate-limit block | `[Open]` |
+| `Business` | Payment webhook failure | `> 0` retries failing | Any stuck settlement > 15m | Run payment reconciliation | `[Open]` |
+| `Infra` | DB backup / WAL archive failure | Lag warning | Any missed backup or WAL error | Immediate Ops/DB investigation | `[Open]` |
+
+## 4. Alert Channels, Escalation & Incident Runbooks
+- **Warning Channel:** *(e.g. Slack/Discord `#ops-alerts`)* `[Open]`
+- **Critical / Paging Channel & Escalation SLA:** *(e.g. PagerDuty / Opsgenie / Telegram Critical, ack within 15m)* `[Open]`
+- **Key Incident Runbooks:**
+  - **Elevated 5xx After Deploy:** *(verify health/readyz -> roll back release -> capture correlation IDs)* `[Open]`
+  - **Database Backup / Disk Alert:** *(verify WAL/dump job logs -> free disk or failover -> test restore)* `[Open]`

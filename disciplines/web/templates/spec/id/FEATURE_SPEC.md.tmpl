@@ -1,0 +1,42 @@
+# FEATURE_SPEC - {{PROJECT_NAME}}
+
+> **Batas Dokumen (Anti-Duplikasi):** Dokumen ini adalah sumber kebenaran tunggal untuk **fitur produk, alur pengguna, aturan bisnis, transisi status, dan kriteria penerimaan** (**APA & KENAPA**). Dokumen SPEC domain (`FRONTEND_SPEC.md`, `BACKEND_SPEC.md`, `DATABASE_SPEC.md`) menerjemahkan fitur di sini menjadi layar, endpoint, dan tabel. **Jangan** mengulang aturan implementasi dari `{{OUT_DIR}}/*_GUIDE.md`.
+>
+> Status tiap keputusan: `[Putusan]` | `[Usulan]` | `[Terbuka]`
+
+---
+
+## 1. Inventaris Fitur & Prioritas
+| ID Fitur | Nama Fitur | Prioritas (`P0`/`P1`/`P2`) | Aktor Utama | Ringkasan | Status |
+|---|---|---|---|---|---|
+| `F-01` | *(nama fitur)* | `P0` | *(aktor)* | *(ringkasan 1 baris)* | `[Terbuka]` |
+| `F-02` | *(nama fitur)* | `P1` | *(aktor)* | *(ringkasan 1 baris)* | `[Terbuka]` |
+
+## 2. Alur Detail Fitur & Edge Cases
+### `F-01`: *(Nama Fitur)* `[Terbuka]`
+- **Tujuan & Nilai Bisnis:** *(mengapa fitur ini ada)*
+- **Alur Normal (Happy Path):**
+  1. *(langkah 1)*
+  2. *(langkah 2)*
+- **Edge Case & Perilaku Saat Gagal:**
+  - *(mis. submit ganda, token kedaluwarsa, saldo tidak cukup, edit bersamaan)*
+- **Kriteria Penerimaan (Acceptance Criteria):**
+  - [ ] *(kriteria terverifikasi 1)*
+  - [ ] *(kriteria terverifikasi 2)*
+
+## 3. Aturan Bisnis & Rumus
+| ID Aturan | Domain / Fitur | Rumus atau Aturan Bisnis Pasti | Kebijakan Pembulatan / Batas | Status |
+|---|---|---|---|---|
+| `BR-01` | *(mis. Harga / Pajak)* | *(rumus pasti)* | *(mis. integer satuan terkecil, half-up)* | `[Terbuka]` |
+
+## 4. State Machine & Transisi Siklus Hidup
+*(Catat siklus status kritis seperti order, pembayaran, langganan, atau persetujuan.)*
+
+| Entitas | Transisi Diizinkan (`Dari -> Ke`) | Pemicu / Aktor | Kondisi Penjaga (Guard) | Efek Samping | Status |
+|---|---|---|---|---|---|
+| *(mis. `Order`)* | `pending -> paid` | Webhook pembayaran | Signature valid + nominal persis | Kirim bukti bayar, kunci stok | `[Terbuka]` |
+
+## 5. Peta Integrasi Eksternal
+| Provider / Sistem | Tujuan | Arah (Outbound / Webhook / Sync) | Dampak Kegagalan & Fallback | Status |
+|---|---|---|---|---|
+| *(mis. Midtrans / Stripe)* | Pembayaran | Outbound + Webhook | Retry + job rekonsiliasi | `[Terbuka]` |
