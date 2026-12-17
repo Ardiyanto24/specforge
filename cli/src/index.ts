@@ -91,7 +91,7 @@ export function createProgram(io: CommandIO = defaultIO): Command {
   program
     .command("form")
     .description(messages.commands.form.description)
-    .option("-f, --format <format>", "Form format: md or yaml", "md")
+    .option("-f, --format <format>", "Form format: md, yaml, or web", "md")
     .option("--profile <path>", "Filter form using a profile YAML")
     .option("--discipline <id>", "Filter form by discipline ID")
     .option("--level <level>", "Filter form by Base Level (L1 | L2 | L3 | L4)")

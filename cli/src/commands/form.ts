@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { loadCatalog, type DisciplinesSelectionMap } from "../core/catalog.js";
 import { generateMarkdownForm, generateYamlForm } from "../core/form.js";
+import { generateWebFormHtml } from "../core/web-form.js";
 import { readProfile } from "../core/generators.js";
 import { DEFAULT_LANG, getMessages, parseLang, type Lang } from "../core/i18n.js";
 import { resolvePackageRoot } from "../core/paths.js";
@@ -15,7 +16,7 @@ import {
   type CommandIO,
 } from "../ui/format.js";
 
-export type FormFormat = "md" | "yaml";
+export type FormFormat = "md" | "yaml" | "web";
 
 export interface FormCommandOptions {
   format?: string;
@@ -37,12 +38,14 @@ export interface FormCommandOptions {
 const DEFAULT_FILENAMES: Readonly<Record<FormFormat, string>> = {
   md: "PLAYBOOK_FORM.md",
   yaml: "playbook.form.yaml",
+  web: "PLAYBOOK_FORM.html",
 };
 
 function parseFormat(raw?: string): FormFormat | null {
   const normalized = (raw ?? "md").trim().toLowerCase();
   if (normalized === "md" || normalized === "markdown") return "md";
   if (normalized === "yaml" || normalized === "yml") return "yaml";
+  if (normalized === "web" || normalized === "html") return "web";
   return null;
 }
 
@@ -75,7 +78,7 @@ export function runForm(options: FormCommandOptions = {}): number {
   }
 
   if (!format) {
-    io.stderr(error(`Unsupported form format "${options.format}". Expected one of: md, yaml.`));
+    io.stderr(error(`Unsupported form format "${options.format}". Expected one of: md, yaml, web.`));
     return 1;
   }
 
@@ -154,9 +157,11 @@ export function runForm(options: FormCommandOptions = {}): number {
       lang,
     };
     content =
-      format === "md"
-        ? generateMarkdownForm(catalog, genOpts)
-        : generateYamlForm(catalog, genOpts);
+      format === "web"
+        ? generateWebFormHtml(catalog, { defaultLang: lang })
+        : format === "md"
+          ? generateMarkdownForm(catalog, genOpts)
+          : generateYamlForm(catalog, genOpts);
   } catch (err) {
     io.stderr(error(err instanceof Error ? err.message : String(err)));
     return 1;
@@ -170,9 +175,13 @@ export function runForm(options: FormCommandOptions = {}): number {
       heading(`${messages.cli.banner} form`),
       success(messages.commands.form.created(targetPath)),
       info(
-        lang === "id"
-          ? `Pratinjau: specforge init --config ${targetRel} --lang ${lang} --dry-run`
-          : `Preview: specforge init --config ${targetRel} --dry-run`,
+        format === "web"
+          ? lang === "id"
+            ? `Buka ${targetRel} langsung di browser untuk konfigurasi interaktif offline.`
+            : `Open ${targetRel} directly in your browser for interactive offline configuration.`
+          : lang === "id"
+            ? `Pratinjau: specforge init --config ${targetRel} --lang ${lang} --dry-run`
+            : `Preview: specforge init --config ${targetRel} --dry-run`,
       ),
     ].join("\n"),
   );
