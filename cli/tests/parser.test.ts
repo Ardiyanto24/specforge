@@ -367,11 +367,11 @@ function collectMarkdownFiles(dir: string): string[] {
 describe("authored catalog modules under modules/", () => {
   const modulesDir = resolve(import.meta.dirname, "../../modules");
 
-  it("parses every authored module with valid level blocks, checklists, and zero leakage", () => {
+  it("parses every authored module with valid level blocks, target routing, checklists, and zero leakage", () => {
     const files = collectMarkdownFiles(modulesDir);
-    expect(files.length).toBeGreaterThanOrEqual(14);
+    expect(files.length).toBeGreaterThanOrEqual(66);
 
-    const seenIds = new Set<string>();
+    const parsedById = new Map<string, ReturnType<typeof parseModuleFile>>();
     for (const file of files) {
       const raw = readFileSync(file, "utf8");
       for (const pattern of CONTEXT_LEAK_PATTERNS) {
@@ -379,13 +379,17 @@ describe("authored catalog modules under modules/", () => {
       }
 
       const parsed = parseModuleFile(file);
-      expect(seenIds.has(parsed.frontmatter.id), `Duplicate ID: ${parsed.frontmatter.id}`).toBe(
+      expect(parsedById.has(parsed.frontmatter.id), `Duplicate ID: ${parsed.frontmatter.id}`).toBe(
         false,
       );
-      seenIds.add(parsed.frontmatter.id);
+      parsedById.set(parsed.frontmatter.id, parsed);
 
       expect(parsed.frontmatter.title, `Em dash in title: ${file}`).not.toContain("—");
       expect(parsed.frontmatter.description, `Em dash in description: ${file}`).not.toContain("—");
+
+      if (parsed.frontmatter.domain === "bridge") {
+        expect(parsed.fragments.length, `Bridge must have >=1 target fragment: ${file}`).toBeGreaterThanOrEqual(1);
+      }
 
       for (const frag of parsed.fragments) {
         const atMin = filterFragmentByLevel(frag, parsed.frontmatter.min_level, file);
@@ -393,6 +397,19 @@ describe("authored catalog modules under modules/", () => {
         expect(atMin.body.length, `Empty body at min_level in ${file}`).toBeGreaterThan(0);
         expect(atMin.checklist.length, `Need >= 2 checklist items at min_level in ${file}`).toBeGreaterThanOrEqual(2);
         expect(atMax.checklist.length, `Need >= 2 checklist items at max_level in ${file}`).toBeGreaterThanOrEqual(2);
+      }
+    }
+
+    // Verify symmetric conflicts among loaded modules
+    for (const [id, mod] of parsedById.entries()) {
+      for (const conflictId of mod.frontmatter.conflicts) {
+        const other = parsedById.get(conflictId);
+        if (other && other.frontmatter.group === mod.frontmatter.group) {
+          expect(
+            other.frontmatter.conflicts,
+            `Asymmetric conflict in group ${mod.frontmatter.group}: ${id} -> ${conflictId}`,
+          ).toContain(id);
+        }
       }
     }
   });
