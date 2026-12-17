@@ -1,0 +1,25 @@
+id: web-l1-astro-static
+discipline: web
+level: L1
+mode: static
+cherry_picks: []
+title:
+  en: Web L1 - Astro Static & Informational Site
+  id: Web L1 - Situs Statis & Informasional Astro
+description:
+  en: Lean L1 static website using Astro, SSG, Tailwind CSS, public SEO discovery, static hosting, and minimal solo Git workflow (1 PROJECT_BRIEF + 2 guides).
+  id: Situs statis L1 ramping dengan Astro, SSG, Tailwind CSS, SEO publik, static hosting, dan alur Git solo minimalis (1 PROJECT_BRIEF + 2 guide).
+domains:
+  - frontend
+  - git
+modules:
+  - frontend/framework/astro
+  - frontend/rendering/ssg
+  - frontend/topology/single-app
+  - frontend/styling/tailwind
+  - frontend/deploy/static-hosting
+  - frontend/addons/single-locale
+  - frontend/addons/seo-public-discovery
+  - git/branching/trunk-main
+  - git/team/solo
+  - git/release/continuous-deploy

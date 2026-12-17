@@ -1,0 +1,83 @@
+id: web-l3-go-nextjs-pg-vps
+discipline: web
+level: L3
+mode: fullstack
+exposure: public-standard
+cherry_picks: []
+title:
+  en: Web L3 - Go Echo + Next.js + PostgreSQL Self-Hosted VPS (Flagship)
+  id: Web L3 - Go Echo + Next.js + PostgreSQL VPS Self-Hosted (Flagship)
+description:
+  en: Commercial production L3 stack combining Go Echo modular monolith, Next.js hybrid BFF, OpenAPI, DB session cookies, PostgreSQL VPS with sqlc/goose/PITR, public-standard security, metrics dashboards, and Caddy multi-node ops.
+  id: Stack produksi komersial L3 menggabungkan Go Echo modular monolith, Next.js hybrid BFF, OpenAPI, DB session cookie, PostgreSQL VPS dengan sqlc/goose/PITR, keamanan public-standard, dashboard metrik, dan ops multi-node Caddy.
+domains:
+  - frontend
+  - backend
+  - database
+  - security
+  - observability
+  - git
+  - ops
+modules:
+  - frontend/framework/nextjs
+  - frontend/rendering/hybrid-per-route
+  - frontend/topology/single-app
+  - frontend/styling/tailwind
+  - frontend/components/headless-owned
+  - frontend/state/rsc-server-fetch
+  - frontend/state/tanstack-query
+  - frontend/state/rhf-zod
+  - frontend/testing/standard
+  - frontend/deploy/docker
+  - frontend/addons/single-locale
+  - frontend/addons/seo-public-discovery
+  - backend/framework/go-echo
+  - backend/topology/modular-monolith
+  - backend/pattern/three-layer
+  - backend/jobs/db-backed-queue
+  - backend/addons/outbound-http-resilience
+  - backend/addons/transactional-notif
+  - backend/testing/standard
+  - bridges/access/bff
+  - bridges/protocol/rest-contract-first
+  - bridges/realtime/none
+  - bridges/auth/db-session-cookie
+  - bridges/conventions/json-snake-case
+  - bridges/conventions/api-versioning-url
+  - bridges/conventions/idempotency-key
+  - bridges/conventions/upload-presigned-url
+  - database/engine/postgres-vps
+  - database/access/go-sqlc
+  - database/migration/goose
+  - database/isolation/single-role
+  - database/schema/single-schema
+  - database/tenancy/single-tenant
+  - database/deletion/soft-delete
+  - database/timestamp/db-trigger
+  - database/performance/standard
+  - database/cache/redis-valkey-cache
+  - database/replication/single-node
+  - database/backup-dr/pitr-wal-archiving
+  - security/exposure/public-standard
+  - security/authorization/rbac-granular
+  - security/data-protection/pii-governed
+  - security/abuse-defense/bot-waf-protection
+  - security/abuse-defense/file-upload-hardening
+  - security/devsecops/ci-security-gates
+  - security/audit-trail/structured-security-audit
+  - observability/telemetry/metrics-and-dashboards
+  - observability/signals/app-health-latency
+  - observability/signals/business-transaction-signals
+  - observability/signals/frontend-rum-vitals
+  - observability/uptime/multi-step-synthetic
+  - observability/alerting/tiered-severity-runbook
+  - observability/log-retention/centralized-searchable
+  - git/branching/main-staging
+  - git/team/solo
+  - git/versioning/unified
+  - git/release/manual-tag
+  - ops/topology/multi-node-separated
+  - ops/proxy/caddy
+  - ops/secrets/env-vps
+  - ops/deploy-strategy/zero-downtime-blue-green
+  - ops/storage-cdn/s3-compatible-cdn

@@ -1,0 +1,77 @@
+id: web-l3-fastapi-nextjs-pg
+discipline: web
+level: L3
+mode: fullstack
+exposure: controlled-internal
+cherry_picks: []
+title:
+  en: Web L3 - Python FastAPI + Next.js + Managed PostgreSQL & Redis
+  id: Web L3 - Python FastAPI + Next.js + PostgreSQL Managed & Redis
+description:
+  en: Production Python L3 stack with FastAPI modular monolith (vertical slice), Next.js behind same-origin reverse proxy, JWT cookies, managed PostgreSQL with SQLAlchemy async/Alembic/pgvector, Redis queue/cache, controlled-internal security, and structured log/error tracking.
+  id: Stack Python produksi L3 dengan FastAPI modular monolith (vertical slice), Next.js di balik reverse proxy same-origin, JWT cookie, PostgreSQL terkelola dengan SQLAlchemy async/Alembic/pgvector, Redis queue/cache, keamanan controlled-internal, dan log/error tracking.
+domains:
+  - frontend
+  - backend
+  - database
+  - security
+  - observability
+  - git
+  - ops
+modules:
+  - frontend/framework/nextjs
+  - frontend/rendering/hybrid-per-route
+  - frontend/topology/single-app
+  - frontend/styling/tailwind
+  - frontend/components/headless-owned
+  - frontend/state/tanstack-query
+  - frontend/state/rhf-zod
+  - frontend/testing/standard
+  - frontend/deploy/docker
+  - frontend/addons/single-locale
+  - backend/framework/python-fastapi
+  - backend/topology/modular-monolith
+  - backend/pattern/vertical-slice
+  - backend/jobs/redis-queue
+  - backend/addons/outbound-http-resilience
+  - backend/testing/standard
+  - bridges/access/reverse-proxy
+  - bridges/protocol/rest-contract-first
+  - bridges/realtime/sse
+  - bridges/auth/jwt-cookie
+  - bridges/conventions/json-snake-case
+  - bridges/conventions/api-versioning-url
+  - bridges/conventions/upload-presigned-url
+  - database/engine/postgres-managed
+  - database/access/python-sqlalchemy-async
+  - database/migration/alembic
+  - database/isolation/single-role
+  - database/schema/single-schema
+  - database/tenancy/single-tenant
+  - database/deletion/soft-delete
+  - database/timestamp/db-trigger
+  - database/performance/standard
+  - database/cache/redis-valkey-cache
+  - database/addons/pgvector
+  - database/replication/single-node
+  - database/backup-dr/managed-cross-region-dr
+  - security/exposure/controlled-internal
+  - security/authorization/rbac-basic
+  - security/data-protection/standard-hygiene
+  - security/abuse-defense/rate-limit-standard
+  - security/devsecops/ci-security-gates
+  - security/audit-trail/auth-and-admin-events
+  - observability/telemetry/logs-and-error-tracking
+  - observability/signals/app-health-latency
+  - observability/uptime/basic-health-ping
+  - observability/alerting/basic-webhook-alert
+  - observability/log-retention/ephemeral-rotating
+  - git/branching/trunk-main
+  - git/team/solo
+  - git/versioning/unified
+  - git/release/continuous-deploy
+  - ops/topology/multi-node-separated
+  - ops/proxy/nginx
+  - ops/secrets/platform-managed
+  - ops/deploy-strategy/rolling-standard
+  - ops/storage-cdn/s3-compatible-cdn

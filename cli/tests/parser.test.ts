@@ -369,7 +369,7 @@ describe("authored catalog modules under modules/", () => {
 
   it("parses every authored module with valid level blocks, target routing, checklists, and zero leakage", () => {
     const files = collectMarkdownFiles(modulesDir);
-    expect(files.length).toBeGreaterThanOrEqual(156);
+    expect(files).toHaveLength(222);
 
     const parsedById = new Map<string, ReturnType<typeof parseModuleFile>>();
     for (const file of files) {
@@ -413,11 +413,24 @@ describe("authored catalog modules under modules/", () => {
       }
     }
 
-    // Verify Phase 5 backend (31) and database (59) module counts and capability tags
+    // Verify exact module counts across all Web + Shared + Bridges domains (222 total)
+    const frontendFiles = collectMarkdownFiles(join(modulesDir, "web/frontend"));
+    const bridgeFiles = collectMarkdownFiles(join(modulesDir, "bridges"));
     const backendFiles = collectMarkdownFiles(join(modulesDir, "shared/backend"));
     const databaseFiles = collectMarkdownFiles(join(modulesDir, "shared/database"));
+    const securityFiles = collectMarkdownFiles(join(modulesDir, "shared/security"));
+    const observabilityFiles = collectMarkdownFiles(join(modulesDir, "shared/observability"));
+    const gitFiles = collectMarkdownFiles(join(modulesDir, "shared/git"));
+    const opsFiles = collectMarkdownFiles(join(modulesDir, "shared/ops"));
+
+    expect(frontendFiles).toHaveLength(37);
+    expect(bridgeFiles).toHaveLength(29);
     expect(backendFiles).toHaveLength(31);
     expect(databaseFiles).toHaveLength(59);
+    expect(securityFiles).toHaveLength(21);
+    expect(observabilityFiles).toHaveLength(16);
+    expect(gitFiles).toHaveLength(11);
+    expect(opsFiles).toHaveLength(18);
 
     expect(parsedById.get("backend/framework/go-echo")?.frontmatter.provides).toContain("lang:go");
     expect(parsedById.get("backend/framework/node-hono")?.frontmatter.provides).toContain("lang:node");
@@ -436,5 +449,33 @@ describe("authored catalog modules under modules/", () => {
       .get("database/backup-dr/pitr-wal-archiving")
       ?.fragments.map((f) => f.target);
     expect(pitrTargets).toEqual(["database", "observability", "ops"]);
+
+    // Verify Phase 6 stacked web deltas and cross-domain security/ops contracts
+    for (const deltaId of [
+      "security/discipline/web",
+      "observability/discipline/web",
+      "git/discipline/web",
+      "ops/discipline/web",
+    ]) {
+      const delta = parsedById.get(deltaId);
+      expect(delta?.frontmatter.discipline_delta).toBe("web");
+      expect(delta?.frontmatter.disciplines).toEqual(["web"]);
+    }
+
+    expect(parsedById.get("security/exposure/public-standard")?.frontmatter.auto_include).toEqual(
+      expect.arrayContaining([
+        "observability/signals/security-abuse-signals",
+        "security/abuse-defense/rate-limit-standard",
+      ]),
+    );
+    expect(parsedById.get("security/authorization/abac-tenant-isolated")?.frontmatter.provides).toContain(
+      "tenant:isolation",
+    );
+    expect(parsedById.get("ops/topology/multi-instance-load-balanced")?.frontmatter.conflicts).toEqual(
+      expect.arrayContaining(["database/engine/sqlite-local", "database/cache/in-memory-local"]),
+    );
+    expect(parsedById.get("ops/storage-cdn/s3-compatible-cdn")?.frontmatter.provides).toContain(
+      "storage:s3-cdn",
+    );
   });
 });

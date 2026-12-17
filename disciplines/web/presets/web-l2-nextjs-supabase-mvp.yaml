@@ -1,0 +1,51 @@
+id: web-l2-nextjs-supabase-mvp
+discipline: web
+level: L2
+mode: baas
+cherry_picks: []
+title:
+  en: Web L2 - Next.js + Supabase BaaS MVP
+  id: Web L2 - MVP Next.js + Supabase BaaS
+description:
+  en: Fast interactive L2 MVP combining Next.js App Router, Tailwind, owned headless UI, RSC + RHF/Zod, Supabase BaaS direct SDK, and Vercel hosting (1 PROJECT_SPEC + 4 guides).
+  id: MVP interaktif L2 cepat menggabungkan Next.js App Router, Tailwind, komponen headless mandiri, RSC + RHF/Zod, SDK Supabase BaaS langsung, dan hosting Vercel (1 PROJECT_SPEC + 4 guide).
+domains:
+  - frontend
+  - database
+  - git
+  - ops
+modules:
+  - frontend/framework/nextjs
+  - frontend/rendering/hybrid-per-route
+  - frontend/topology/single-app
+  - frontend/styling/tailwind
+  - frontend/components/headless-owned
+  - frontend/state/rsc-server-fetch
+  - frontend/state/rhf-zod
+  - frontend/testing/light
+  - frontend/deploy/vercel
+  - frontend/addons/single-locale
+  - bridges/access/baas-direct
+  - bridges/protocol/rest-code-first
+  - bridges/realtime/none
+  - bridges/auth/managed-oauth-oidc
+  - bridges/conventions/json-snake-case
+  - bridges/conventions/api-versioning-none
+  - database/engine/supabase
+  - database/isolation/single-role
+  - database/schema/single-schema
+  - database/tenancy/single-tenant
+  - database/deletion/soft-delete
+  - database/timestamp/db-trigger
+  - database/cache/none
+  - database/replication/single-node
+  - database/backup-dr/scheduled-logical-dump
+  - git/branching/trunk-main
+  - git/team/solo
+  - git/versioning/unified
+  - git/release/continuous-deploy
+  - ops/topology/paas-serverless-managed
+  - ops/proxy/none
+  - ops/secrets/platform-managed
+  - ops/deploy-strategy/rolling-standard
+  - ops/storage-cdn/none

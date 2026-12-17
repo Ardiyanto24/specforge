@@ -1,0 +1,59 @@
+id: web-l2-hono-turso-serverless
+discipline: web
+level: L2
+mode: fullstack
+cherry_picks: []
+title:
+  en: Web L2 - React+Vite + Hono + Turso Serverless MVP
+  id: Web L2 - MVP Serverless React+Vite + Hono + Turso
+description:
+  en: Lightweight fullstack serverless L2 MVP using React+Vite CSR, Node Hono serverless API, Drizzle ORM, Turso/LibSQL, and Cloudflare edge deployment.
+  id: MVP fullstack serverless L2 ringan menggunakan React+Vite CSR, API serverless Node Hono, Drizzle ORM, Turso/LibSQL, dan deploy edge Cloudflare.
+domains:
+  - frontend
+  - backend
+  - database
+  - git
+  - ops
+modules:
+  - frontend/framework/react-vite
+  - frontend/rendering/csr
+  - frontend/topology/single-app
+  - frontend/styling/tailwind
+  - frontend/components/headless-owned
+  - frontend/state/tanstack-query
+  - frontend/state/rhf-zod
+  - frontend/testing/light
+  - frontend/deploy/cloudflare
+  - frontend/addons/single-locale
+  - backend/framework/node-hono
+  - backend/topology/serverless-functions
+  - backend/pattern/three-layer
+  - backend/jobs/none
+  - backend/testing/light
+  - bridges/access/direct-api
+  - bridges/protocol/rest-code-first
+  - bridges/realtime/none
+  - bridges/auth/jwt-bearer
+  - bridges/conventions/json-camel-case
+  - bridges/conventions/api-versioning-none
+  - database/engine/turso-libsql
+  - database/access/node-drizzle
+  - database/migration/drizzle-kit
+  - database/isolation/single-role
+  - database/schema/single-schema
+  - database/tenancy/single-tenant
+  - database/deletion/soft-delete
+  - database/timestamp/app-managed
+  - database/cache/none
+  - database/replication/single-node
+  - database/backup-dr/scheduled-logical-dump
+  - git/branching/trunk-main
+  - git/team/solo
+  - git/versioning/unified
+  - git/release/continuous-deploy
+  - ops/topology/paas-serverless-managed
+  - ops/proxy/none
+  - ops/secrets/platform-managed
+  - ops/deploy-strategy/rolling-standard
+  - ops/storage-cdn/none

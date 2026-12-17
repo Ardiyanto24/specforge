@@ -1,0 +1,93 @@
+id: web-l4-enterprise-multi-tenant
+discipline: web
+level: L4
+mode: fullstack
+exposure: high-risk-regulated
+cherry_picks: []
+title:
+  en: Web L4 - Enterprise Multi-Tenant Platform (Rust Axum + Next.js Monorepo + Hard-Isolated PostgreSQL)
+  id: Web L4 - Platform Enterprise Multi-Tenant (Rust Axum + Next.js Monorepo + PostgreSQL Isolasi Keras)
+description:
+  en: Regulated enterprise L4 architecture with Rust Axum clean modular monolith, Next.js multi-app monorepo and shared design system, API gateway, RLS multi-tenant PostgreSQL with read replicas and immutable audit ledger, ABAC + SSO, full OpenTelemetry, load-balanced multi-instance ops, CODEOWNERS/scoped Git, and docs/adr/.
+  id: Arsitektur enterprise teregulasi L4 dengan Rust Axum clean modular monolith, monorepo Next.js multi-app dan shared design system, API gateway, PostgreSQL multi-tenant RLS dengan read replica dan audit ledger immutable, ABAC + SSO, OpenTelemetry penuh, ops multi-instance load-balanced, Git CODEOWNERS/scoped, dan docs/adr/.
+domains:
+  - frontend
+  - backend
+  - database
+  - security
+  - observability
+  - git
+  - ops
+modules:
+  - frontend/framework/nextjs
+  - frontend/rendering/hybrid-per-route
+  - frontend/topology/multi-app-monorepo
+  - frontend/styling/tailwind
+  - frontend/components/shared-design-system
+  - frontend/state/rsc-server-fetch
+  - frontend/state/tanstack-query
+  - frontend/state/rhf-zod
+  - frontend/testing/strict
+  - frontend/deploy/docker
+  - frontend/addons/i18n
+  - frontend/addons/data-heavy-ui
+  - backend/framework/rust-axum
+  - backend/topology/modular-monolith
+  - backend/pattern/clean-architecture
+  - backend/jobs/message-broker
+  - backend/jobs/scheduled-cron-jobs
+  - backend/addons/payment-webhooks
+  - backend/addons/outbound-http-resilience
+  - backend/addons/transactional-notif
+  - backend/testing/strict
+  - bridges/access/api-gateway
+  - bridges/protocol/rest-contract-first
+  - bridges/realtime/websocket
+  - bridges/auth/sso-enterprise
+  - bridges/auth/api-key-m2m
+  - bridges/conventions/json-snake-case
+  - bridges/conventions/api-versioning-url
+  - bridges/conventions/idempotency-key
+  - bridges/conventions/upload-presigned-url
+  - database/engine/postgres-managed
+  - database/access/rust-sqlx
+  - database/migration/sqlx-migrate
+  - database/isolation/rls
+  - database/schema/single-schema
+  - database/tenancy/multi-tenant
+  - database/deletion/soft-delete
+  - database/timestamp/db-trigger
+  - database/performance/strict
+  - database/cache/redis-valkey-cache
+  - database/addons/connection-pooler
+  - database/addons/audit-log-ledger
+  - database/addons/column-encryption
+  - database/addons/zero-downtime-expand-contract
+  - database/replication/primary-replica
+  - database/backup-dr/managed-cross-region-dr
+  - security/exposure/high-risk-regulated
+  - security/authorization/abac-tenant-isolated
+  - security/data-protection/encrypted-vault-compliance
+  - security/abuse-defense/rate-limit-standard
+  - security/abuse-defense/bot-waf-protection
+  - security/abuse-defense/financial-webhook-hardening
+  - security/abuse-defense/file-upload-hardening
+  - security/devsecops/strict-compliance-gate
+  - security/audit-trail/immutable-tamper-evident
+  - observability/telemetry/full-otel-distributed
+  - observability/signals/app-health-latency
+  - observability/signals/security-abuse-signals
+  - observability/signals/business-transaction-signals
+  - observability/signals/frontend-rum-vitals
+  - observability/uptime/multi-step-synthetic
+  - observability/alerting/slo-burn-rate-oncall
+  - observability/log-retention/centralized-searchable
+  - git/branching/main-staging
+  - git/team/multi-role
+  - git/versioning/scoped
+  - git/release/release-train
+  - ops/topology/multi-instance-load-balanced
+  - ops/proxy/nginx
+  - ops/secrets/secret-manager
+  - ops/deploy-strategy/canary-feature-flags
+  - ops/storage-cdn/s3-compatible-cdn
