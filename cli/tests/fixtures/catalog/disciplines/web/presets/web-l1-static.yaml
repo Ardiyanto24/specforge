@@ -1,0 +1,16 @@
+id: web-l1-static
+discipline: web
+level: L1
+mode: static
+cherry_picks: []
+title:
+  en: Static Web Baseline
+  id: Dasar Web Statis
+description:
+  en: Minimal static frontend and git baseline.
+  id: Dasar frontend statis dan git minimal.
+domains: [frontend, git]
+modules:
+  - frontend/framework/nextjs
+  - frontend/rendering/ssg
+  - git/branching/trunk-based

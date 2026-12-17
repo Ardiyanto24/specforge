@@ -1,0 +1,135 @@
+id: web
+name:
+  en: Web Development
+  id: Pengembangan Web
+description:
+  en: Full-spectrum web engineering from static sites to regulated platforms.
+  id: Rekayasa web lengkap dari situs statis hingga platform teregulasi.
+modes:
+  - id: static
+    label:
+      en: Static Site
+      id: Situs Statis
+    description:
+      en: Static HTML/CSS/JS without custom backend.
+      id: HTML/CSS/JS statis tanpa backend kustom.
+    min_level: L1
+    max_level: L1
+    domains: [frontend, git]
+  - id: fullstack
+    label:
+      en: Fullstack Web
+      id: Web Fullstack
+    description:
+      en: Frontend + Backend + Database.
+      id: Frontend + Backend + Database.
+    min_level: L2
+    max_level: L4
+exposures:
+  - id: controlled-internal
+    label:
+      en: Controlled Internal
+      id: Internal Terkendali
+    description:
+      en: Internal team or closed beta users.
+      id: Tim internal atau pengguna beta tertutup.
+    min_level: L3
+  - id: public-standard
+    label:
+      en: Public Standard
+      id: Publik Standar
+    description:
+      en: Public internet users and transactions.
+      id: Pengguna internet publik dan transaksi.
+    min_level: L3
+levels:
+  L1:
+    title:
+      en: Static / Basic Web
+      id: Web Statis / Dasar
+    summary:
+      en: Static pages without custom backend or auth.
+      id: Halaman statis tanpa backend kustom atau auth.
+    included:
+      en: [Static pages, Basic SEO, Static deploy]
+      id: [Halaman statis, SEO dasar, Deploy statis]
+    hard_boundaries:
+      en: [No user auth, No custom backend]
+      id: [Tanpa auth user, Tanpa backend kustom]
+    active_domains: [frontend, git]
+    conditional_domains: []
+    spec_files: [PROJECT_BRIEF.md]
+    requires_adr_dir: false
+    default_mode: static
+  L2:
+    title:
+      en: Lite MVP
+      id: MVP Ringan
+    summary:
+      en: Fast dynamic web MVP with auth and database.
+      id: MVP web dinamis cepat dengan auth dan database.
+    included:
+      en: [Dynamic CRUD, Basic auth, Simple deploy]
+      id: [CRUD dinamis, Auth dasar, Deploy sederhana]
+    hard_boundaries:
+      en: [No complex payment ledger, No multi-tenant RLS]
+      id: [Tanpa ledger pembayaran kompleks, Tanpa multi-tenant RLS]
+    active_domains: [frontend, git]
+    conditional_domains: [backend, database, ops]
+    spec_files: [PROJECT_SPEC.md]
+    requires_adr_dir: false
+    default_mode: fullstack
+  L3:
+    title:
+      en: Commercial Production
+      id: Produksi Komersial
+    summary:
+      en: Production SaaS/commerce with paired SPEC and GUIDE.
+      id: SaaS/commerce produksi dengan SPEC dan GUIDE berpasangan.
+    included:
+      en: [Strict boundaries, Security & Observability, PITR backup]
+      id: [Batas tegas, Security & Observability, Backup PITR]
+    hard_boundaries:
+      en: [No multi-region HA, No formal compliance vault]
+      id: [Tanpa HA lintas region, Tanpa vault kepatuhan formal]
+    active_domains: [frontend, backend, database, security, observability, git, ops]
+    conditional_domains: []
+    spec_files:
+      - PROJECT_SPEC.md
+      - FEATURE_SPEC.md
+      - FRONTEND_SPEC.md
+      - BACKEND_SPEC.md
+      - DATABASE_SPEC.md
+      - SECURITY_SPEC.md
+      - OBSERVABILITY_SPEC.md
+      - OPS_SPEC.md
+    requires_adr_dir: false
+    default_mode: fullstack
+    default_exposure: public-standard
+  L4:
+    title:
+      en: Enterprise / Regulated
+      id: Enterprise / Teregulasi
+    summary:
+      en: Regulated multi-tenant platform with ADRs and strict governance.
+      id: Platform multi-tenant teregulasi dengan ADR dan tata kelola ketat.
+    included:
+      en: [Multi-tenant isolation, Immutable audit, ADRs]
+      id: [Isolasi multi-tenant, Audit immutable, ADR]
+    hard_boundaries:
+      en: [Full governance required]
+      id: [Tata kelola penuh wajib]
+    active_domains: [frontend, backend, database, security, observability, git, ops]
+    conditional_domains: []
+    spec_files:
+      - PROJECT_SPEC.md
+      - FEATURE_SPEC.md
+      - FRONTEND_SPEC.md
+      - BACKEND_SPEC.md
+      - DATABASE_SPEC.md
+      - SECURITY_SPEC.md
+      - OBSERVABILITY_SPEC.md
+      - OPS_SPEC.md
+    requires_adr_dir: true
+    default_mode: fullstack
+    default_exposure: public-standard

@@ -1,0 +1,76 @@
+discipline: web
+guardrail:
+  warning_threshold: 3
+capabilities:
+  - id: baas-form-persistence
+    title:
+      en: BaaS Form Persistence
+      id: Persistensi Form BaaS
+    description:
+      en: Store static-site contact leads in BaaS without a custom backend.
+      id: Simpan leads form situs statis ke BaaS tanpa backend kustom.
+    why_it_matters:
+      en: Keeps static sites simple while saving form submissions safely.
+      id: Menjaga situs statis tetap sederhana sambil menyimpan kiriman form dengan aman.
+    from_level: L2
+    allowed_base_levels: [L1]
+    unlock_domains: []
+    unlock_spec_files: []
+    unlock_modules: [bridges/web/baas-form-persistence]
+    auto_select_modules: [bridges/web/baas-form-persistence]
+
+  - id: payment-webhook-integrity
+    title:
+      en: Payment Webhook Integrity
+      id: Integritas Webhook Pembayaran
+    description:
+      en: Adds idempotent payment webhook handling on L2 MVPs.
+      id: Menambahkan penanganan webhook pembayaran idempoten di MVP L2.
+    why_it_matters:
+      en: Prevents double-charging and forged payment callbacks.
+      id: Mencegah penagihan ganda dan callback pembayaran palsu.
+    from_level: L3
+    allowed_base_levels: [L2]
+    unlock_domains: []
+    unlock_spec_files: []
+    unlock_modules:
+      - backend/addons/payment-webhooks
+      - bridges/conventions/idempotency-key
+      - security/abuse-defense/financial-webhook-hardening
+    auto_select_modules:
+      - backend/addons/payment-webhooks
+      - bridges/conventions/idempotency-key
+
+  - id: security-hardening-pack
+    title:
+      en: Security Hardening Pack
+      id: Paket Pengerasan Keamanan
+    description:
+      en: Activates SECURITY_SPEC and SECURITY_GUIDE early at L2.
+      id: Mengaktifkan SECURITY_SPEC dan SECURITY_GUIDE lebih awal di L2.
+    why_it_matters:
+      en: Protects user data when handling sensitive public traffic early.
+      id: Melindungi data pengguna saat melayani trafik publik sensitif lebih awal.
+    from_level: L3
+    allowed_base_levels: [L2]
+    unlock_domains: [security]
+    unlock_spec_files: [SECURITY_SPEC.md]
+    unlock_modules: []
+    auto_select_modules: []
+
+  - id: background-jobs-queue
+    title:
+      en: Background Jobs Queue
+      id: Antrean Background Jobs
+    description:
+      en: Unlocks async worker queue rules on L2 projects.
+      id: Membuka aturan worker antrean asinkron di proyek L2.
+    why_it_matters:
+      en: Keeps HTTP requests fast while retrying slow background work.
+      id: Menjaga request HTTP tetap cepat sambil mengulang pekerjaan latar belakang.
+    from_level: L3
+    allowed_base_levels: [L2]
+    unlock_domains: []
+    unlock_spec_files: []
+    unlock_modules: [backend/jobs/db-backed-queue]
+    auto_select_modules: [backend/jobs/db-backed-queue]

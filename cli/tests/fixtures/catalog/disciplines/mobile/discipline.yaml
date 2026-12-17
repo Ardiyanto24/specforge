@@ -1,0 +1,78 @@
+id: mobile
+name:
+  en: Mobile App Development
+  id: Pengembangan Aplikasi Mobile
+description:
+  en: Fixture secondary discipline to verify multi-discipline loading and stacked guides.
+  id: Disiplin sekunder fixture untuk menguji pemuatan multi-disiplin dan guide bertumpuk.
+modes: []
+exposures: []
+levels:
+  L1:
+    title:
+      en: Prototype App
+      id: Aplikasi Prototipe
+    summary:
+      en: Local-only mobile prototype.
+      id: Prototipe mobile lokal.
+    included:
+      en: [Offline screens]
+      id: [Layar offline]
+    hard_boundaries:
+      en: [No backend sync]
+      id: [Tanpa sinkronisasi backend]
+    active_domains: [git]
+    conditional_domains: []
+    spec_files: [PROJECT_BRIEF.md]
+    requires_adr_dir: false
+  L2:
+    title:
+      en: Mobile MVP
+      id: MVP Mobile
+    summary:
+      en: Basic connected mobile app.
+      id: Aplikasi mobile terhubung dasar.
+    included:
+      en: [API client]
+      id: [Klien API]
+    hard_boundaries:
+      en: [No offline conflict sync]
+      id: [Tanpa sinkronisasi konflik offline]
+    active_domains: [git]
+    conditional_domains: [backend, database]
+    spec_files: [PROJECT_SPEC.md]
+    requires_adr_dir: false
+  L3:
+    title:
+      en: Commercial Mobile
+      id: Mobile Komersial
+    summary:
+      en: Production mobile release.
+      id: Rilis mobile produksi.
+    included:
+      en: [Crash telemetry, Signed builds]
+      id: [Telemetri crash, Build tertandatangani]
+    hard_boundaries:
+      en: [No MDM]
+      id: [Tanpa MDM]
+    active_domains: [git, backend, database, security]
+    conditional_domains: []
+    spec_files: [PROJECT_SPEC.md, FEATURE_SPEC.md, BACKEND_SPEC.md, DATABASE_SPEC.md, SECURITY_SPEC.md]
+    requires_adr_dir: false
+  L4:
+    title:
+      en: Regulated Mobile
+      id: Mobile Teregulasi
+    summary:
+      en: Enterprise mobile platform.
+      id: Platform mobile enterprise.
+    included:
+      en: [Certificate pinning, ADRs]
+      id: [Certificate pinning, ADR]
+    hard_boundaries:
+      en: [Strict audit]
+      id: [Audit ketat]
+    active_domains: [git, backend, database, security]
+    conditional_domains: []
+    spec_files: [PROJECT_SPEC.md, FEATURE_SPEC.md, BACKEND_SPEC.md, DATABASE_SPEC.md, SECURITY_SPEC.md]
+    requires_adr_dir: true
