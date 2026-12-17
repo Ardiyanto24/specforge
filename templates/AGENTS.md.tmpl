@@ -1,0 +1,95 @@
+<!-- lang: en -->
+# AGENTS.md ({{PROJECT_NAME}})
+
+Entry-point instructions for AI coding agents working in this repository. Generated once by `specforge` v{{CATALOG_VERSION}} and **never overwritten** by `update` or `reconfigure` (unless `--force-agents` is explicitly passed).
+
+## 1. Language & Communication Rules
+
+- **Language (`en`):** Converse with the user and author or update all documents under `{{SPEC_DIR}}/` in **English**.
+- **Technical Guides:** Strictly enforce every execution rule in `{{OUT_DIR}}/*_GUIDE.md` (authored in canonical English).
+
+## 2. Active Project Profile
+
+- **Profile Summary:** {{PROFILE_SUMMARY}}
+- **Workflow State:** `.playbook/profile.yaml` and `.playbook/manifest.json`
+{{PRIMARY_SPEC_LINKS}}
+
+## 3. Strict Boundary: SPEC vs GUIDE
+
+- **SPEC Documents (`{{SPEC_DIR}}/`):** Source of truth for **WHAT** this project builds and **WHY** (product scope, business rules, data models, API contracts, security exposure, SLOs, and architectural decisions).
+- **GUIDE Documents (`{{OUT_DIR}}/`):** Source of truth for **HOW** AI must execute technical work (coding standards, framework rules, Do/Don't guardrails, testing, Git workflow, and validation checklists).
+
+## 4. SPEC <-> GUIDE Routing Table
+
+Before implementing changes in any domain, read its paired SPEC and GUIDE files and verify the checklist at the end of the GUIDE:
+
+| Domain | Project Specification (`{{SPEC_DIR}}`) | AI Execution Guide (`{{OUT_DIR}}`) |
+|---|---|---|
+{{PAIRED_TABLE_ROWS}}
+
+## 5. Priority Hierarchy & Maintenance
+
+When rules conflict across documents, apply this precedence order (highest first):
+
+1. **Project-Specific Overrides** in Section 6 of this file.
+2. **Project SPEC Documents (`{{SPEC_DIR}}/`)** for scope, business logic, contracts, and SLAs.
+3. **Compiled Technical Guides (`{{OUT_DIR}}/*_GUIDE.md`)** for architecture, security, testing, and operations standards.
+
+Maintenance commands:
+- Refresh guides from the latest catalog without touching `AGENTS.md` or `{{SPEC_DIR}}/`: `pnpm dlx github:Ardiyanto24/specforge update`
+- Change modules, cherry-picks, language, or upgrade Base Level non-destructively: `pnpm dlx github:Ardiyanto24/specforge reconfigure`
+
+## 6. Project-Specific Overrides
+
+*(Record deliberate project exceptions and their rationale here. Leave empty if all compiled standards apply in full.)*
+
+- *(no overrides recorded)*
+<!-- /lang -->
+
+<!-- lang: id -->
+# AGENTS.md ({{PROJECT_NAME}})
+
+Panduan pintu masuk bagi AI coding agent pada repositori ini. File ini dibuat sekali oleh `specforge` v{{CATALOG_VERSION}} dan **tidak pernah ditimpa** saat perintah `update` atau `reconfigure` dijalankan (kecuali `--force-agents` diberikan secara eksplisit).
+
+## 1. Aturan Bahasa & Komunikasi
+
+- **Bahasa (`id`):** Berkomunikasi dengan pengguna serta tulis atau perbarui seluruh dokumen di `{{SPEC_DIR}}/` dalam **Bahasa Indonesia**.
+- **Panduan Teknis:** Patuhi secara ketat seluruh aturan eksekusi pada `{{OUT_DIR}}/*_GUIDE.md` (disusun dalam bahasa Inggris kanonikal).
+
+## 2. Profil Proyek Aktif
+
+- **Ringkasan Profil:** {{PROFILE_SUMMARY}}
+- **State Workflow:** `.playbook/profile.yaml` dan `.playbook/manifest.json`
+{{PRIMARY_SPEC_LINKS}}
+
+## 3. Batas Tegas: Dokumen SPEC vs Dokumen GUIDE
+
+- **Dokumen SPEC (`{{SPEC_DIR}}/`):** Sumber kebenaran tentang **APA** yang dibangun dan **KENAPA** (ruang lingkup produk, aturan bisnis, model data, kontrak API, paparan keamanan, SLO, dan keputusan arsitektur).
+- **Dokumen GUIDE (`{{OUT_DIR}}/`):** Sumber kebenaran tentang **BAGAIMANA** aturan teknis yang wajib dipatuhi AI saat implementasi (standar kode, pola framework, larangan Do/Don't, pengujian, alur Git, dan checklist validasi).
+
+## 4. Peta Pasangan SPEC <-> GUIDE
+
+Saat mengerjakan perubahan pada sebuah domain, baca pasangan dokumen SPEC dan GUIDE-nya terlebih dulu lalu verifikasi checklist di bagian akhir dokumen GUIDE:
+
+| Domain | Spesifikasi Proyek (`{{SPEC_DIR}}`) | Panduan Teknis AI (`{{OUT_DIR}}`) |
+|---|---|---|
+{{PAIRED_TABLE_ROWS}}
+
+## 5. Hierarki Prioritas & Pemeliharaan
+
+Jika terjadi perbedaan aturan antar dokumen, gunakan urutan prioritas dari tertinggi ke terendah:
+
+1. **Override Khusus Proyek** pada Bagian 6 dokumen ini.
+2. **Dokumen SPEC Proyek (`{{SPEC_DIR}}/`)** untuk ruang lingkup, logika bisnis, kontrak, dan SLA.
+3. **Panduan Teknis Terkompilasi (`{{OUT_DIR}}/*_GUIDE.md`)** untuk standar arsitektur, keamanan, pengujian, dan operasional.
+
+Perintah pemeliharaan:
+- Perbarui panduan dari katalog terbaru tanpa menyentuh `AGENTS.md` maupun `{{SPEC_DIR}}/`: `pnpm dlx github:Ardiyanto24/specforge update`
+- Ubah modul, cherry-pick, bahasa, atau naikkan Base Level secara non-destruktif: `pnpm dlx github:Ardiyanto24/specforge reconfigure`
+
+## 6. Override Khusus Proyek
+
+*(Catat pengecualian teknis khusus proyek ini beserta alasannya. Kosongkan jika seluruh standar di `{{OUT_DIR}}` berlaku penuh.)*
+
+- *(belum ada override)*
+<!-- /lang -->
