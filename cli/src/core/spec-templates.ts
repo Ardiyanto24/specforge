@@ -1,9 +1,13 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { basename, join, resolve } from "node:path";
+import { basename, isAbsolute, join, relative, resolve } from "node:path";
 import type { Catalog } from "./catalog.js";
 import { DOMAIN_META, getDomainLabel } from "./groups.js";
 import { DEFAULT_LANG, type Lang } from "./i18n.js";
-import { getDisciplineDir } from "./paths.js";
+import {
+  getDisciplineDir,
+  normalizeContainedRelativeDir,
+  resolveContainedDir,
+} from "./paths.js";
 import {
   FEATURE_SPEC_FILENAME,
   PROJECT_BRIEF_FILENAME,
@@ -48,19 +52,11 @@ export interface SpecFileEntry {
 }
 
 export function normalizeSpecDir(specDir?: string): string {
-  const posix = (specDir ?? "docs/spec")
-    .replace(/\\/g, "/")
-    .replace(/^\.\//, "")
-    .replace(/\/+$/, "");
-  return posix.length > 0 ? posix : "docs/spec";
+  return normalizeContainedRelativeDir(specDir, "docs/spec", "spec_dir");
 }
 
-function normalizeRelativeDir(dir: string | undefined, fallback: string): string {
-  const posix = (dir ?? fallback)
-    .replace(/\\/g, "/")
-    .replace(/^\.\//, "")
-    .replace(/\/+$/, "");
-  return posix.length > 0 ? posix : fallback;
+function normalizeRelativeDir(dir: string | undefined, fallback: string, label: string): string {
+  return normalizeContainedRelativeDir(dir, fallback, label);
 }
 
 function renderTemplate(raw: string, replacements: Record<string, string>): string {
@@ -172,9 +168,13 @@ export function writeSpecTemplates(options: WriteSpecTemplatesOptions): SpecTemp
   const resolvedRoot = resolve(options.projectRoot);
   const lang = options.lang ?? DEFAULT_LANG;
   const discipline = options.discipline ?? "web";
-  const specDir = normalizeSpecDir(options.specDir);
-  const outDir = normalizeRelativeDir(options.outDir, "docs/guide");
-  const specDirPath = resolve(resolvedRoot, specDir);
+  const { relativeDir: specDir, absolutePath: specDirPath } = resolveContainedDir(
+    resolvedRoot,
+    options.specDir,
+    "docs/spec",
+    "spec_dir",
+  );
+  const outDir = normalizeRelativeDir(options.outDir, "docs/guide", "out_dir");
   const projectName = options.projectName ?? basename(resolvedRoot);
   const templatesLangDir = resolveTemplatesLangDir(options, lang);
 
@@ -217,7 +217,11 @@ export function writeSpecTemplates(options: WriteSpecTemplatesOptions): SpecTemp
   const skipped: string[] = [];
 
   for (const item of filesToWrite) {
-    const targetPath = join(specDirPath, item.targetName);
+    const targetPath = resolve(specDirPath, item.targetName);
+    const relTarget = relative(specDirPath, targetPath);
+    if (relTarget.startsWith("..") || isAbsolute(relTarget)) {
+      throw new Error(`Invalid SPEC target filename "${item.targetName}"`);
+    }
     const existed = existsSync(targetPath);
     if (existed && !options.force) {
       skipped.push(targetPath);
@@ -247,8 +251,12 @@ export function writeSpecTemplates(options: WriteSpecTemplatesOptions): SpecTemp
 
   let adrDirPath: string | null = null;
   if (requiresAdr) {
-    const adrRel = normalizeRelativeDir(options.adrDir, "docs/adr");
-    adrDirPath = resolve(resolvedRoot, adrRel);
+    adrDirPath = resolveContainedDir(
+      resolvedRoot,
+      options.adrDir,
+      "docs/adr",
+      "adr_dir",
+    ).absolutePath;
     mkdirSync(adrDirPath, { recursive: true });
 
     const adrReadmePath = join(adrDirPath, "README.md");

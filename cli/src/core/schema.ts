@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { LANGS } from "./i18n.js";
+import { isSafeRelativeDir } from "./paths.js";
 
 export const LEVELS = ["L1", "L2", "L3", "L4"] as const;
 export const LevelSchema = z.enum(LEVELS);
@@ -138,6 +139,21 @@ export const SlugSchema = z
   .min(1)
   .regex(/^[a-z0-9][a-z0-9_-]*$/, "Identifier must use lowercase letters, numbers, '_' or '-'");
 
+export const SafeRelativeDirSchema = z
+  .string()
+  .min(1)
+  .refine(isSafeRelativeDir, {
+    message: 'Directory path must be relative inside the project root without ".." segments',
+  });
+
+export const SafeFilenameSchema = z
+  .string()
+  .min(1)
+  .regex(/^[A-Za-z0-9._-]+$/, "Filename must not contain path separators")
+  .refine((name) => name !== "." && name !== ".." && !name.includes(".."), {
+    message: 'Filename must not contain ".."',
+  });
+
 const UniqueDomainsSchema = z
   .array(DomainSchema)
   .min(1)
@@ -209,7 +225,7 @@ const LevelDefinitionSchema = z
     hard_boundaries: LocalizedStringListSchema,
     active_domains: UniqueDomainsSchema,
     conditional_domains: z.array(DomainSchema).default([]),
-    spec_files: z.array(z.string().min(1)).min(1),
+    spec_files: z.array(SafeFilenameSchema).min(1),
     requires_adr_dir: z.boolean().default(false),
     default_mode: SlugSchema.optional(),
     default_exposure: SlugSchema.optional(),
@@ -246,7 +262,7 @@ export const CapabilityBundleSchema = z
     from_level: LevelSchema,
     allowed_base_levels: z.array(LevelSchema).min(1),
     unlock_domains: z.array(DomainSchema).default([]),
-    unlock_spec_files: z.array(z.string().min(1)).default([]),
+    unlock_spec_files: z.array(SafeFilenameSchema).default([]),
     unlock_modules: z.array(ModuleIdSchema).default([]),
     auto_select_modules: z.array(ModuleIdSchema).default([]),
   })
@@ -305,8 +321,8 @@ export const ProfileConfigSchema = z
     project_name: z.string().min(1),
     summary: z.string().default(""),
     disciplines: NonEmptyDisciplinesRecordSchema,
-    out_dir: z.string().min(1).default("docs/guide"),
-    spec_dir: z.string().min(1).default("docs/spec"),
+    out_dir: SafeRelativeDirSchema.default("docs/guide"),
+    spec_dir: SafeRelativeDirSchema.default("docs/spec"),
   })
   .strict();
 
@@ -334,8 +350,8 @@ export const PlaybookManifestSchema = z
     schemaVersion: z.literal(1),
     catalogVersion: z.string().min(1),
     lang: LangSchema.default("en"),
-    outDir: z.string().min(1).default("docs/guide"),
-    specDir: z.string().min(1).default("docs/spec"),
+    outDir: SafeRelativeDirSchema.default("docs/guide"),
+    specDir: SafeRelativeDirSchema.default("docs/spec"),
     disciplines: NonEmptyDisciplinesRecordSchema,
     domains: UniqueDomainsSchema,
     preset: SlugSchema.nullable().default(null),

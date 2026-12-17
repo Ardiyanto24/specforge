@@ -296,4 +296,44 @@ describe("renderAgentsMd and writeAgentsMd", () => {
     expect(overwritten.status).toBe("overwritten");
     expect(readFileSync(created.path, "utf8")).toContain("# AGENTS.md (SafeApp)");
   });
+
+  it("rejects path traversal and absolute directories across guide, spec, profile, and manifest writes", () => {
+    const projectRoot = createTempProject();
+    const badPaths = ["../outside", "docs/../../outside", "/tmp/outside", "C:/outside"];
+
+    for (const bad of badPaths) {
+      expect(() =>
+        writeGeneratedGuides(projectRoot, bad, [
+          {
+            domain: "frontend",
+            filename: "FRONTEND_GUIDE.md",
+            effectiveLevel: "L1",
+            moduleIds: ["frontend/_core"],
+            content: "# Guide\n",
+          },
+        ]),
+      ).toThrow(/relative path inside the project root/);
+
+      expect(() =>
+        writeSpecTemplates({
+          projectRoot,
+          catalog,
+          level: "L1",
+          specDir: bad,
+        }),
+      ).toThrow(/relative path inside the project root/);
+
+      expect(() =>
+        writeProfile(projectRoot, {
+          schema_version: 1,
+          lang: "en",
+          project_name: "Unsafe",
+          summary: "",
+          disciplines: { web: { level: "L1", mode: "static", cherry_picks: [] } },
+          out_dir: bad,
+          spec_dir: "docs/spec",
+        }),
+      ).toThrow();
+    }
+  });
 });

@@ -296,6 +296,28 @@ Body
     );
   });
 
+  it("blocks gray-matter JavaScript frontmatter execution (---js / ---javascript)", () => {
+    const jsPayload = `---js
+(() => { throw new Error("SHOULD_NOT_EXECUTE"); })()
+---
+## Body
+Hello
+`;
+    expect(() => parseModuleContent(jsPayload, "test/malicious.md")).toThrow(
+      /JavaScript frontmatter engine is disabled/,
+    );
+
+    const upperJsPayload = `---JAVASCRIPT
+({ id: "pwned" })
+---
+## Body
+Hello
+`;
+    expect(() => parseModuleContent(upperJsPayload, "test/malicious-upper.md")).toThrow(
+      /JavaScript frontmatter engine is disabled/,
+    );
+  });
+
   it("handles L1..L2 range directives and CRLF line endings", () => {
     const raw = [
       BASE_FRONTMATTER,

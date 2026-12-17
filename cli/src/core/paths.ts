@@ -1,9 +1,63 @@
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const PACKAGE_NAME = "specforge";
 export const PLAYBOOK_DIR_NAME = ".playbook";
+
+export function isSafeRelativeDir(rawDir: string): boolean {
+  if (rawDir.includes("\0")) {
+    return false;
+  }
+  const normalized = rawDir.replace(/\\/g, "/").trim();
+  if (normalized.length === 0) {
+    return false;
+  }
+  if (normalized.startsWith("/") || /^[a-zA-Z]:/.test(normalized)) {
+    return false;
+  }
+  return !normalized.split("/").some((segment) => segment === "..");
+}
+
+export function normalizeContainedRelativeDir(
+  rawDir: string | undefined,
+  fallback: string,
+  label: string = "directory",
+): string {
+  const value = (rawDir ?? fallback).trim();
+  if (value.length === 0) {
+    return fallback;
+  }
+  if (!isSafeRelativeDir(value)) {
+    throw new Error(
+      `Invalid ${label} "${rawDir}": must be a relative path inside the project root without ".." segments.`,
+    );
+  }
+  const posix = value
+    .replace(/\\/g, "/")
+    .split("/")
+    .filter((segment) => segment.length > 0 && segment !== ".")
+    .join("/");
+  return posix.length > 0 ? posix : fallback;
+}
+
+export function resolveContainedDir(
+  projectRoot: string,
+  rawDir: string | undefined,
+  fallback: string,
+  label: string = "directory",
+): { relativeDir: string; absolutePath: string } {
+  const relativeDir = normalizeContainedRelativeDir(rawDir, fallback, label);
+  const resolvedRoot = resolve(projectRoot);
+  const absolutePath = resolve(resolvedRoot, relativeDir);
+  const rel = relative(resolvedRoot, absolutePath);
+  if (rel.startsWith("..") || isAbsolute(rel)) {
+    throw new Error(
+      `Invalid ${label} "${rawDir}": resolved path escapes project root (${resolvedRoot}).`,
+    );
+  }
+  return { relativeDir, absolutePath };
+}
 
 export interface PackagePaths {
   root: string;

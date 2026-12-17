@@ -4,7 +4,12 @@ import yaml from "js-yaml";
 import type { CompiledGuide } from "./compiler.js";
 import { getDomainLabel } from "./groups.js";
 import { DEFAULT_LANG, type Lang } from "./i18n.js";
-import { getPackagePaths, getWorkspacePaths } from "./paths.js";
+import {
+  getPackagePaths,
+  getWorkspacePaths,
+  normalizeContainedRelativeDir,
+  resolveContainedDir,
+} from "./paths.js";
 import {
   DOMAINS,
   FEATURE_SPEC_FILENAME,
@@ -62,8 +67,7 @@ function formatZodIssues(issues: ReadonlyArray<{ path: Array<string | number>; m
 }
 
 export function normalizeOutDir(outDir: string): string {
-  const posix = outDir.replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/+$/, "");
-  return posix.length > 0 ? posix : "docs/guide";
+  return normalizeContainedRelativeDir(outDir, "docs/guide", "out_dir");
 }
 
 export function writeGeneratedGuides(
@@ -71,8 +75,12 @@ export function writeGeneratedGuides(
   outDir: string,
   guides: readonly CompiledGuide[],
 ): WriteGuidesResult {
-  const normalizedOut = normalizeOutDir(outDir);
-  const outDirPath = resolve(projectRoot, normalizedOut);
+  const { absolutePath: outDirPath } = resolveContainedDir(
+    projectRoot,
+    outDir,
+    "docs/guide",
+    "out_dir",
+  );
   mkdirSync(outDirPath, { recursive: true });
 
   const written: string[] = [];

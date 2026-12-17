@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import matter from "gray-matter";
+import yaml from "js-yaml";
 import {
   DomainSchema,
   LevelSchema,
@@ -395,12 +396,37 @@ export function filterFragmentByLevel(
   };
 }
 
+// Restrict frontmatter parsing to js-yaml v4 and disable gray-matter's eval-based JS/Coffee engines.
+const SAFE_MATTER_OPTIONS = {
+  engines: {
+    yaml: (input: string): Record<string, unknown> => {
+      const loaded = yaml.load(input);
+      if (loaded === null || loaded === undefined) {
+        return {};
+      }
+      if (typeof loaded !== "object" || Array.isArray(loaded)) {
+        throw new Error("Frontmatter must be a YAML mapping");
+      }
+      return loaded as Record<string, unknown>;
+    },
+    javascript: (): never => {
+      throw new Error("JavaScript frontmatter engine is disabled for security");
+    },
+    js: (): never => {
+      throw new Error("JavaScript frontmatter engine is disabled for security");
+    },
+    coffee: (): never => {
+      throw new Error("CoffeeScript frontmatter engine is disabled for security");
+    },
+  },
+};
+
 export function parseModuleContent(rawContent: string, filePath: string): ParsedModule {
   const normalized = rawContent.replace(/\r\n/g, "\n");
   let parsedMatter: matter.GrayMatterFile<string>;
 
   try {
-    parsedMatter = matter(normalized);
+    parsedMatter = matter(normalized, SAFE_MATTER_OPTIONS);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     throw new Error(`Failed to parse YAML frontmatter in ${filePath}: ${message}`);
