@@ -24,6 +24,7 @@ export interface ListCommandOptions {
   discipline?: string;
   level?: string;
   domain?: string;
+  presets?: boolean;
   lang?: string;
   json?: boolean;
   io?: CommandIO;
@@ -116,43 +117,51 @@ export function runList(options: ListCommandOptions = {}): number {
   );
 
   if (options.json) {
+    const presetPayload = presets.map((p) => ({
+      id: p.config.id,
+      discipline: p.config.discipline,
+      level: p.config.level,
+      title: pickText(p.config.title, lang),
+      description: pickText(p.config.description, lang),
+      domains: p.config.domains,
+    }));
+
     io.stdout(
       JSON.stringify(
-        {
-          catalogVersion: catalog.version,
-          lang,
-          disciplines: disciplines.map((d) => ({
-            id: d.config.id,
-            name: pickText(d.config.name, lang),
-            description: pickText(d.config.description, lang),
-            levels: LEVELS.map((lvl) => ({
-              level: lvl,
-              title: pickText(d.config.levels[lvl].title, lang),
-              summary: pickText(d.config.levels[lvl].summary, lang),
-              active_domains: d.config.levels[lvl].active_domains,
-              spec_files: d.config.levels[lvl].spec_files,
-            })),
-          })),
-          cherryPicks: cherryPicks.map((cp) => ({
-            id: cp.id,
-            discipline: cp.discipline,
-            title: pickText(cp.title, lang),
-            from_level: cp.from_level,
-            allowed_base_levels: cp.allowed_base_levels,
-          })),
-          presets: presets.map((p) => ({
-            id: p.config.id,
-            discipline: p.config.discipline,
-            level: p.config.level,
-            title: pickText(p.config.title, lang),
-            description: pickText(p.config.description, lang),
-            domains: p.config.domains,
-          })),
-          modules: modules.map((m) => ({
-            ...m.frontmatter,
-            targets: m.fragments.map((f) => f.target),
-          })),
-        },
+        options.presets
+          ? {
+              catalogVersion: catalog.version,
+              lang,
+              presets: presetPayload,
+            }
+          : {
+              catalogVersion: catalog.version,
+              lang,
+              disciplines: disciplines.map((d) => ({
+                id: d.config.id,
+                name: pickText(d.config.name, lang),
+                description: pickText(d.config.description, lang),
+                levels: LEVELS.map((lvl) => ({
+                  level: lvl,
+                  title: pickText(d.config.levels[lvl].title, lang),
+                  summary: pickText(d.config.levels[lvl].summary, lang),
+                  active_domains: d.config.levels[lvl].active_domains,
+                  spec_files: d.config.levels[lvl].spec_files,
+                })),
+              })),
+              cherryPicks: cherryPicks.map((cp) => ({
+                id: cp.id,
+                discipline: cp.discipline,
+                title: pickText(cp.title, lang),
+                from_level: cp.from_level,
+                allowed_base_levels: cp.allowed_base_levels,
+              })),
+              presets: presetPayload,
+              modules: modules.map((m) => ({
+                ...m.frontmatter,
+                targets: m.fragments.map((f) => f.target),
+              })),
+            },
         null,
         2,
       ),
@@ -161,6 +170,24 @@ export function runList(options: ListCommandOptions = {}): number {
   }
 
   const lines: string[] = [];
+
+  if (options.presets) {
+    lines.push(heading(`${messages.commands.list.presetsHeader} (${presets.length})`));
+    if (presets.length === 0) {
+      lines.push(`  ${dim("(none)")}`);
+    } else {
+      for (const preset of presets) {
+        lines.push(
+          `  • ${subheading(preset.config.id)} [${preset.config.discipline}/${preset.config.level}] - ${pickText(preset.config.title, lang)}`,
+        );
+        lines.push(
+          `    ${dim(pickText(preset.config.description, lang))} [${preset.config.domains.join(", ")}]`,
+        );
+      }
+    }
+    io.stdout(lines.join("\n"));
+    return 0;
+  }
 
   lines.push(heading(`${messages.commands.list.disciplinesHeader} (${disciplines.length})`));
   for (const disc of disciplines) {

@@ -224,6 +224,15 @@ describe("form, list, and validate commands", () => {
     expect(runList({ catalogDir: FIXTURE_ROOT, lang: "en", io: memText.io })).toBe(0);
     expect(memText.out.join("\n")).toContain("Disciplines");
     expect(memText.out.join("\n")).toContain("Cherry-Pick Capabilities");
+
+    const memPresetsOnly = createMemoryIO();
+    expect(
+      runList({ catalogDir: FIXTURE_ROOT, presets: true, lang: "en", io: memPresetsOnly.io }),
+    ).toBe(0);
+    const presetsOut = memPresetsOnly.out.join("\n");
+    expect(presetsOut).toContain("Presets");
+    expect(presetsOut).toContain("web-l1-static");
+    expect(presetsOut).not.toContain("Modules");
   });
 
   it("validates fixture catalog (exit 0) and fails cleanly on broken catalog (exit 1)", () => {

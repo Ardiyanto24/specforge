@@ -5335,9 +5335,21 @@ function runList(options = {}) {
     }))
   );
   if (options.json) {
+    const presetPayload = presets.map((p) => ({
+      id: p.config.id,
+      discipline: p.config.discipline,
+      level: p.config.level,
+      title: pickText(p.config.title, lang),
+      description: pickText(p.config.description, lang),
+      domains: p.config.domains
+    }));
     io.stdout(
       JSON.stringify(
-        {
+        options.presets ? {
+          catalogVersion: catalog.version,
+          lang,
+          presets: presetPayload
+        } : {
           catalogVersion: catalog.version,
           lang,
           disciplines: disciplines.map((d) => ({
@@ -5359,14 +5371,7 @@ function runList(options = {}) {
             from_level: cp.from_level,
             allowed_base_levels: cp.allowed_base_levels
           })),
-          presets: presets.map((p) => ({
-            id: p.config.id,
-            discipline: p.config.discipline,
-            level: p.config.level,
-            title: pickText(p.config.title, lang),
-            description: pickText(p.config.description, lang),
-            domains: p.config.domains
-          })),
+          presets: presetPayload,
           modules: modules.map((m) => ({
             ...m.frontmatter,
             targets: m.fragments.map((f) => f.target)
@@ -5379,6 +5384,23 @@ function runList(options = {}) {
     return 0;
   }
   const lines = [];
+  if (options.presets) {
+    lines.push(heading(`${messages.commands.list.presetsHeader} (${presets.length})`));
+    if (presets.length === 0) {
+      lines.push(`  ${dim("(none)")}`);
+    } else {
+      for (const preset of presets) {
+        lines.push(
+          `  \u2022 ${subheading(preset.config.id)} [${preset.config.discipline}/${preset.config.level}] - ${pickText(preset.config.title, lang)}`
+        );
+        lines.push(
+          `    ${dim(pickText(preset.config.description, lang))} [${preset.config.domains.join(", ")}]`
+        );
+      }
+    }
+    io.stdout(lines.join("\n"));
+    return 0;
+  }
   lines.push(heading(`${messages.commands.list.disciplinesHeader} (${disciplines.length})`));
   for (const disc of disciplines) {
     lines.push(`  \u2022 ${subheading(disc.config.id)} - ${pickText(disc.config.name, lang)}`);
@@ -6890,12 +6912,13 @@ function createProgram(io = defaultIO) {
     });
     process.exitCode = code;
   });
-  program.command("list").description(messages.commands.list.description).option("--discipline <id>", "Filter by discipline ID").option("--level <level>", "Filter by Base Level (L1 | L2 | L3 | L4)").option("-d, --domain <domain>", "Filter modules by domain or bridge").option("--json", "Output machine-readable JSON").option("--catalog <dir>", "Override catalog root directory").action((opts, cmd) => {
+  program.command("list").description(messages.commands.list.description).option("--discipline <id>", "Filter by discipline ID").option("--level <level>", "Filter by Base Level (L1 | L2 | L3 | L4)").option("-d, --domain <domain>", "Filter modules by domain or bridge").option("--presets", "List presets only").option("--json", "Output machine-readable JSON").option("--catalog <dir>", "Override catalog root directory").action((opts, cmd) => {
     const globals = cmd.optsWithGlobals();
     const code = runList({
       discipline: opts.discipline,
       level: opts.level,
       domain: opts.domain,
+      presets: opts.presets,
       lang: globals.lang,
       json: opts.json,
       catalogDir: opts.catalog,

@@ -246,6 +246,7 @@ export function createProgram(io: CommandIO = defaultIO): Command {
     .option("--discipline <id>", "Filter by discipline ID")
     .option("--level <level>", "Filter by Base Level (L1 | L2 | L3 | L4)")
     .option("-d, --domain <domain>", "Filter modules by domain or bridge")
+    .option("--presets", "List presets only")
     .option("--json", "Output machine-readable JSON")
     .option("--catalog <dir>", "Override catalog root directory")
     .action((opts, cmd: Command) => {
@@ -254,6 +255,7 @@ export function createProgram(io: CommandIO = defaultIO): Command {
         discipline: opts.discipline,
         level: opts.level,
         domain: opts.domain,
+        presets: opts.presets,
         lang: globals.lang,
         json: opts.json,
         catalogDir: opts.catalog,
